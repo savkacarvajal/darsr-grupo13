@@ -12,6 +12,8 @@ de **TecnoNorte** hacia **AWS**, basado en un Sistema de Gestión de Seguridad d
 - **Sistema publicado (Cloudflare Pages):** https://darsr-grupo13.pages.dev
 - **Repositorio (GitHub):** https://github.com/savkacarvajal/darsr-grupo13
 - **Datos del proyecto:** [`/data/proyecto-grupo13.json`](data/proyecto-grupo13.json)
+- **Tienda migrada en AWS:** https://44.220.15.124 (certificado autofirmado: Avanzado → Continuar)
+- **Informe y defensa:** [`informe-y-defensa/`](informe-y-defensa/) — documento técnico PDF generado por el sistema, guion de la defensa y checklist contra la pauta
 
 > Nomenclatura del grupo 13: repo `darsr-grupo13`, subdominio `darsr-grupo13.pages.dev`,
 > datos `/data/proyecto-grupo13.json`, base `darsr_g13`, VPC `10.13.0.0/16` y riesgos `R-G13-XX`.
@@ -168,6 +170,7 @@ darsr-grupo13/
 │   └── proyecto-grupo13.json   # Datos del proyecto (export del sistema)
 ├── evidencias/                 # Capturas de la implementación y de las pruebas
 ├── infra/aws/                  # CloudFormation y scripts de despliegue/verificación
+├── informe-y-defensa/          # PDF generado por el sistema, guion de la defensa y checklist
 ├── tienda/                     # Tienda TecnoNorte corregida (web/ y bd/)
 └── README.md
 ```
