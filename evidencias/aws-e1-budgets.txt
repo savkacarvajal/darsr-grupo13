@@ -1,0 +1,20 @@
+$ aws budgets describe-budget --budget-name darsr-g13-presupuesto
+-----------------------------------------------------------------------
+|                           DescribeBudget                            |
++-------------+-------------------------+----------+-------+----------+
+| GastoActual |         Nombre          | Periodo  | Tipo  |  Tope    |
++-------------+-------------------------+----------+-------+----------+
+|  0.0 USD     |  darsr-g13-presupuesto  |  MONTHLY |  COST |  5.0 USD  |
++-------------+-------------------------+----------+-------+----------+
+
+$ aws budgets describe-notifications-for-budget
+--------------------------------------
+|   DescribeNotificationsForBudget   |
++--------------+----------+----------+
+|   Condicion  |  Tipo    | Umbral   |
++--------------+----------+----------+
+|  GREATER_THAN|  ACTUAL  |  100.0%  |
+|  GREATER_THAN|  ACTUAL  |  80.0%   |
++--------------+----------+----------+
+
+Suscriptor de los avisos: correo de la responsable de la cuenta (s*****@gmail.com)

@@ -1,0 +1,13 @@
+== Generando credenciales aleatorias (no quedan en el repositorio)
+== Creando la infraestructura (VPC, subredes, SG, EC2 web y BD) — tarda ~5 min
+
+Waiting for changeset to be created..
+Waiting for stack create/update to complete
+Successfully created/updated stack - darsr-g13
+== Intentando activar CloudTrail (stack aparte: si el lab lo bloquea, la tienda no se ve afectada)
+CloudTrail: activo (darsr-g13-trail)
+== Esperando que la tienda responda en https://44.220.15.124 (instalación de paquetes, ~3-6 min)
+Respuesta: HTTP 200
+
+Listo. Datos en infra/aws/salida.env (incluye la clave del panel admin: léela con  cat infra/aws/salida.env).
+Siguiente paso: ./infra/aws/verificar.sh

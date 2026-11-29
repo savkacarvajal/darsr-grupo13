@@ -1,0 +1,22 @@
+== Identidad con la que trabaja el lab
+---------------------------------------------------------------------------------
+|                               GetCallerIdentity                               |
++---------+---------------------------------------------------------------------+
+|  Account|  730335239284                                                       |
+|  Arn    |  arn:aws:sts::730335239284:assumed-role/voclabs/user4226002=Savka   |
+|  UserId |  AROA2UC27LR2FAG2JUQQQ:user4226002=Savka                            |
++---------+---------------------------------------------------------------------+
+
+== Pruebas de permisos (2026-11-29 14:35:57)
+MFA en cuenta root (AccountMFAEnabled)           valor: 0
+Crear usuario IAM                                DENEGADO: 
+aws: [ERROR]: An error occurred (AccessDenied) when calling the CreateUser operation: User: arn:aws:sts::7303
+Leer AWS Budgets                                 PERMITIDO
+Crear presupuesto AWS Budgets                    PERMITIDO (se borra)
+Leer CloudTrail (trails existentes)              PERMITIDO (0 trails)
+Historial de eventos CloudTrail (90 días)       PERMITIDO
+EBS cifrado por defecto (estado)                 valor: False
+Llave KMS aws/ebs (cifrado de volúmenes)        PERMITIDO (Enabled)
+Par de llaves vockey (SSH)                       existe
+
+Lo DENEGADO se documenta en el sistema como restricción de AWS Academy con su control compensatorio.

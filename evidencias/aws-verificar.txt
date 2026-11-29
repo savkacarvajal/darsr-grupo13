@@ -1,0 +1,92 @@
+Verificación tienda TecnoNorte G13 — 2026-11-29 14:43:08 — https://44.220.15.124
+
+### V01 Operatividad extremo a extremo (catálogo → carrito → pedido en BD)
+Productos en el catálogo: 8
+Carrito: Carrito (1)
+Checkout: Pedido N&deg; 6 registrado (el número lo entrega la BD con insert_id)
+
+### V02 Escaneo de puertos al servidor web (44.220.15.124)
+22/tcp  open  ssh
+80/tcp  open  http
+443/tcp open  https
+Nmap done: 1 IP address (1 host up) scanned in 9.73 seconds
+(22 aparece filtrado desde CloudShell porque solo se permite desde ADMIN_IP)
+
+### V03 Base de datos sin IP pública y 3306 cerrado desde Internet
+IP pública de la EC2 de BD: None
+Reglas de entrada SG BD:
+--------------------------------------------
+|          DescribeSecurityGroups          |
++------+------------------------+----------+
+| cidr |       desde_sg         | puerto   |
++------+------------------------+----------+
+|  None|  sg-0b1a3e8e35d5c6721  |  22      |
+|  None|  sg-0b1a3e8e35d5c6721  |  3306    |
++------+------------------------+----------+
+3306 en la IP pública web: cerrado
+
+### V04 Inyección SQL en el buscador
+q=' OR '1'='1 → productos devueltos: 0 (esperado 0: se busca como texto literal)
+q=' → mensajes de error SQL en la respuesta: 0 (esperado 0)
+
+### V05 Panel de administración sin sesión
+Muestra formulario de login: 1 | RUT de clientes visibles: 0
+
+### V06 Respaldo expuesto
+/backup/config.php.bak → HTTP 404
+/backup/ → HTTP 404
+
+### V07 Credenciales fuera del código publicado
+Coincidencias de contraseñas en tienda/web del repo: 0 (esperado 0)
+
+### V08 Privilegios del usuario de aplicación
+Se verifica por SSH en la BD (salto por la web):  sudo mysql -e "SHOW GRANTS FOR 'app'@'10.13.1.%'; SELECT user,host FROM mysql.user;"
+Esperado: GRANT SELECT, INSERT, UPDATE ON darsr_g13.* — y sin 'tienda'@'%'
+
+### V09 Mensajes de error genéricos
+Cabecera Server: Server: Apache  | X-Powered-By: 0 (esperado 0)
+
+### V10 HTTPS
+http:// → 301 → https://44.220.15.124/
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Protocol: TLSv1.3
+Versiones TLS que acepta el servidor (nmap ssl-enum-ciphers):
+|   TLSv1.2: 
+|   TLSv1.3: 
+|_  least strength: A
+TLS 1.2 con OpenSSL: aceptado
+
+### V11 Cifrado en reposo (EBS)
+-------------------------------------------------------------
+|                      DescribeVolumes                      |
++---------+-----------------------+-------------------------+
+| cifrado |       instancia       |         volumen         |
++---------+-----------------------+-------------------------+
+|  True   |  i-0e2d8f17463cbfbda  |  vol-0526669c9175a52c3  |
+|  True   |  i-0d14dcb31173ad1dc  |  vol-04fc138020aa617bb  |
++---------+-----------------------+-------------------------+
+
+### V12 CloudTrail
+-------------------------
+|    GetTrailStatus     |
++--------------+--------+
+|  registrando |  True  |
++--------------+--------+
+
+### V14 Cookie de sesión y CSRF
+Set-Cookie: Set-Cookie: TNSESSID=vftm89e1gaadqpiovk2jjt6hlr; path=/; secure; HttpOnly; SameSite=Strict
+Agregar al carrito sin token → HTTP 400 (esperado 400)
+
+### V15 Validación de entrada
+Datos inválidos rechazados: Nombre invalido RUT invalido Correo invalido Direccion invalida 
+
+Resultados guardados en infra/aws/resultados-verificacion.txt
+
+### V15b Stock (manual, 2026-11-29)
+Producto 8 "UPS 1000 VA" con stock 6 → carrito con 7 unidades → checkout
+Respuesta: "Stock insuficiente para uno de los productos."
+Stock en la BD después del intento: 6 (sin cambios, sin pedido registrado)
+
+### V08 Privilegios del usuario de aplicación (SSH a la BD saltando por la web)
+Ver evidencias/aws-bd-privilegios.txt: GRANT SELECT, INSERT, UPDATE ON darsr_g13.* TO app@10.13.1.% ;
+usuarios: app@10.13.1.%, mariadb.sys, mysql, root@localhost (no existe tienda@%); MariaDB escucha solo en 10.13.2.253:3306.

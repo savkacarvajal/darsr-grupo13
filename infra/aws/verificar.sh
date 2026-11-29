@@ -62,7 +62,11 @@ log "Cabecera Server: $(curl -skI "$U/" | grep -i '^server:' | tr -d '\r')  | X-
 prueba "V10 HTTPS"
 log "http:// → $(curl -s -o /dev/null -w '%{http_code} → %{redirect_url}' "http://$IP/")"
 echo | openssl s_client -connect "$IP:443" 2>/dev/null | grep -E 'Protocol|Cipher is' | head -2 | tee -a "$OUT"
-log "TLS 1.1 aceptado: $(echo | openssl s_client -connect "$IP:443" -tls1_1 2>&1 | grep -q 'Cipher is (NONE)\|alert\|error' && echo no || echo SÍ)"
+# OpenSSL 3 local suele no traer TLS 1.0/1.1 ("no protocols available"): eso no prueba nada del servidor,
+# por eso se usa nmap ssl-enum-ciphers, que lista las versiones que el servidor realmente acepta.
+log "Versiones TLS que acepta el servidor (nmap ssl-enum-ciphers):"
+nmap -Pn -p443 --script ssl-enum-ciphers "$IP" 2>/dev/null | grep -E 'TLSv1\.[0-9]:|SSLv|least strength' | tee -a "$OUT"
+log "TLS 1.2 con OpenSSL: $(echo | openssl s_client -connect "$IP:443" -tls1_2 2>&1 | grep -q 'Protocol *: TLSv1.2' && echo aceptado || echo rechazado)"
 
 prueba "V11 Cifrado en reposo (EBS)"
 aws ec2 describe-volumes --region "$REGION" --filters "Name=attachment.instance-id,Values=$InstanciaWebId,$InstanciaBdId" \
