@@ -17,5 +17,5 @@ td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}
 input{padding:7px;width:100%;box-sizing:border-box;margin:4px 0 10px}
 </style></head><body>
 <header><strong>TecnoNorte</strong>
-<nav><a href="index.php">Productos</a><a href="carrito.php">Carrito (<?= $n ?>)</a><a href="admin.php">Admin</a></nav></header>
+<nav><a href="index.php">Productos</a><a href="carrito.php">Carrito (<?= $n ?>)</a></nav></header>
 <main>

@@ -1,9 +1,14 @@
 <?php include 'header.php';
-$q = $_GET['q'] ?? '';
-$sql = "SELECT * FROM productos WHERE nombre LIKE '%$q%' ORDER BY id";
-$res = $db->query($sql);
+$q = substr(trim((string)($_GET['q'] ?? '')), 0, 100);
+// R-G13-01: consulta parametrizada; la búsqueda nunca se concatena en el SQL.
+$st = $db->prepare('SELECT id, nombre, descripcion, precio, stock FROM productos WHERE nombre LIKE ? ORDER BY id');
+$like = '%' . $q . '%';
+$st->bind_param('s', $like);
+$ok = $st->execute();
+$res = $ok ? $st->get_result() : false;
+if (!$ok) { error_log('tienda: error en busqueda: ' . $st->error); }
 ?>
-<form method="get"><input name="q" placeholder="Buscar producto..." value="<?= h($q) ?>"></form>
+<form method="get"><input name="q" maxlength="100" placeholder="Buscar producto..." value="<?= h($q) ?>"></form>
 <div class="grid">
 <?php if ($res) while ($p = $res->fetch_assoc()): ?>
   <div class="card">
@@ -12,10 +17,11 @@ $res = $db->query($sql);
     <p class="precio"><?= clp($p['precio']) ?></p>
     <p>Stock: <?= (int)$p['stock'] ?></p>
     <form method="post" action="carrito.php">
+      <?= csrf_campo() ?>
       <input type="hidden" name="agregar" value="<?= (int)$p['id'] ?>">
-      <button>Agregar al carrito</button>
+      <button<?= (int)$p['stock'] < 1 ? ' disabled' : '' ?>>Agregar al carrito</button>
     </form>
   </div>
-<?php endwhile; else echo '<p>Error: ' . h($db->error) . '</p>'; ?>
+<?php endwhile; else echo '<p>No fue posible cargar el catalogo. Intente mas tarde.</p>'; ?>
 </div>
 <?php include 'footer.php'; ?>

@@ -117,6 +117,44 @@ sistema se construyó cumpliendo esos requisitos base y ampliándolos así:
 4. Nombre del proyecto: `darsr-grupo13` → URL pública `https://darsr-grupo13.pages.dev`.
 5. Cada `push` actualiza el sitio automáticamente.
 
+## Migración a AWS (punto 3)
+
+Todo se crea con un comando desde **AWS CloudShell** (AWS Academy Learner Lab, `us-east-1`):
+
+```bash
+git clone https://github.com/savkacarvajal/darsr-grupo13.git && cd darsr-grupo13
+./infra/aws/verificar-academy.sh            # qué permite el lab (MFA, IAM, Budgets, CloudTrail, EBS)
+ADMIN_IP=<IP pública del administrador> ./infra/aws/desplegar.sh
+./infra/aws/verificar.sh                    # pruebas del punto 4 → infra/aws/resultados-verificacion.txt
+./infra/aws/destruir.sh                     # borra todo (para redesplegar desde cero)
+```
+
+| Archivo | Contenido |
+|---|---|
+| `infra/aws/plantilla.yaml` | VPC 10.13.0.0/16, subredes 10.13.1.0/24 (web) y 10.13.2.0/24 (BD), IGW, tablas de rutas, endpoint S3, Security Groups, EC2 web y BD con EBS cifrado |
+| `infra/aws/trail.yaml` | CloudTrail con bucket S3 cifrado (stack aparte por si el lab lo bloquea) |
+| `tienda/web/` | Tienda corregida (el commit anterior contiene la versión original del docente) |
+| `tienda/bd/endurecimiento.sql` | Usuario `app` con `SELECT, INSERT, UPDATE` solo sobre `darsr_g13` y desde la subred web |
+
+Las contraseñas (BD y panel admin) se generan al azar en cada despliegue y quedan solo en
+`infra/aws/salida.env` dentro de CloudShell (ignorado por git).
+
+### Correcciones de la tienda
+
+| Riesgo | Corrección |
+|---|---|
+| R-G13-01 | Buscador con consulta parametrizada (`prepare` + `bind_param`) |
+| R-G13-02 | `admin.php` con login, contraseña con hash, regeneración de sesión y bloqueo tras 5 intentos; enlace quitado del menú público |
+| R-G13-03 | Directorio `backup/` eliminado; Apache niega `*.bak`, `*.sql`, archivos ocultos y el listado de directorios |
+| R-G13-04 | Credenciales en `/etc/tienda/secreto.php` (fuera del webroot, 640 root:apache), no en el código |
+| R-G13-05 | Base restaurada sin `GRANT ALL ON *.*`; usuario de mínimo privilegio |
+| R-G13-07 | HTTPS (TLS 1.2/1.3) y redirección 80 → 443 |
+| R-G13-08 | Errores genéricos al usuario y detalle solo en el log; `display_errors` y `expose_php` desactivados |
+| R-G13-10 | Eventos de seguridad (logins, CSRF inválido) en el log de Apache + CloudTrail |
+| R-G13-15 | Validación de nombre, RUT (dígito verificador), correo, teléfono y dirección |
+| R-G13-16 | Cookie `Secure; HttpOnly; SameSite=Strict` y token CSRF en todos los formularios |
+| R-G13-17 | Pedido en transacción con `SELECT … FOR UPDATE` y descuento de stock solo si alcanza |
+
 ## Uso local
 
 Abrir `index.html` en cualquier navegador (Firefox o Chrome). No requiere servidor ni dependencias.
@@ -129,5 +167,7 @@ darsr-grupo13/
 ├── data/
 │   └── proyecto-grupo13.json   # Datos del proyecto (export del sistema)
 ├── evidencias/                 # Capturas de la implementación y de las pruebas
+├── infra/aws/                  # CloudFormation y scripts de despliegue/verificación
+├── tienda/                     # Tienda TecnoNorte corregida (web/ y bd/)
 └── README.md
 ```

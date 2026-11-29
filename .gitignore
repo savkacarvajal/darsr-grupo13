@@ -1,0 +1,3 @@
+infra/aws/salida.env
+infra/aws/trail.err
+infra/aws/*.txt

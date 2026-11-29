@@ -1,0 +1,317 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  DARSR grupo 13 - Migracion segura de la tienda TecnoNorte a AWS.
+  VPC 10.13.0.0/16, subred publica (web) y privada (BD sin IP publica), Security Groups de
+  minimo privilegio, EBS cifrado, HTTPS y base darsr_g13 con usuario de privilegios minimos.
+
+Parameters:
+  AdminCidr:
+    Type: String
+    Description: IP de administracion para SSH (formato x.x.x.x/32)
+    AllowedPattern: '^(\d{1,3}\.){3}\d{1,3}/32$'
+  KeyName:
+    Type: AWS::EC2::KeyPair::KeyName
+    Default: vockey
+  InstanceType:
+    Type: String
+    Default: t3.micro
+    AllowedValues: [t2.micro, t3.micro, t3.small]
+  AmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+  DbPass:
+    Type: String
+    NoEcho: true
+    AllowedPattern: '^[A-Za-z0-9]{16,64}$'
+    Description: Clave del usuario de aplicacion (la genera desplegar.sh)
+  AdminHash:
+    Type: String
+    NoEcho: true
+    Description: Hash (crypt SHA-512) de la clave del panel admin (lo genera desplegar.sh)
+  SqlGzB64:
+    Type: String
+    Description: darsr_tienda.sql comprimido en gzip+base64 (lo genera desplegar.sh)
+  EndurecimientoGzB64:
+    Type: String
+    Description: endurecimiento.sql comprimido en gzip+base64 (lo genera desplegar.sh)
+  RepoUrl:
+    Type: String
+    Default: https://github.com/savkacarvajal/darsr-grupo13.git
+  Rama:
+    Type: String
+    Default: main
+
+Resources:
+  # ---------------------------------------------------------------- Red (E2)
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.13.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags: [{Key: Name, Value: darsr-g13-vpc}]
+
+  Igw:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags: [{Key: Name, Value: darsr-g13-igw}]
+
+  IgwAttach:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Vpc
+      InternetGatewayId: !Ref Igw
+
+  SubredPublica:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.13.1.0/24
+      AvailabilityZone: !Select [0, !GetAZs ""]
+      MapPublicIpOnLaunch: false
+      Tags: [{Key: Name, Value: darsr-g13-publica-web}]
+
+  SubredPrivada:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.13.2.0/24
+      AvailabilityZone: !Select [0, !GetAZs ""]
+      MapPublicIpOnLaunch: false
+      Tags: [{Key: Name, Value: darsr-g13-privada-bd}]
+
+  TablaPublica:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+      Tags: [{Key: Name, Value: darsr-g13-rt-publica}]
+
+  RutaInternet:
+    Type: AWS::EC2::Route
+    DependsOn: IgwAttach
+    Properties:
+      RouteTableId: !Ref TablaPublica
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref Igw
+
+  AsocPublica:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref SubredPublica
+      RouteTableId: !Ref TablaPublica
+
+  # La tabla privada NO tiene ruta a Internet: solo trafico interno de la VPC
+  # y el endpoint de S3 (repositorios de paquetes de Amazon Linux), sin NAT.
+  TablaPrivada:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+      Tags: [{Key: Name, Value: darsr-g13-rt-privada}]
+
+  AsocPrivada:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref SubredPrivada
+      RouteTableId: !Ref TablaPrivada
+
+  EndpointS3:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      VpcId: !Ref Vpc
+      ServiceName: !Sub com.amazonaws.${AWS::Region}.s3
+      VpcEndpointType: Gateway
+      RouteTableIds: [!Ref TablaPrivada]
+
+  # ---------------------------------------------------- Security Groups (E5)
+  SgWeb:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: darsr-g13-sg-web
+      GroupDescription: Web - 80/443 desde Internet, 22 solo desde la IP de administracion
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0, Description: HTTP (redirige a HTTPS)}
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: HTTPS}
+        - {IpProtocol: tcp, FromPort: 22, ToPort: 22, CidrIp: !Ref AdminCidr, Description: SSH administracion}
+      Tags: [{Key: Name, Value: darsr-g13-sg-web}]
+
+  SgBd:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: darsr-g13-sg-bd
+      GroupDescription: BD - 3306 y 22 solo desde el Security Group del servidor web
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 3306, ToPort: 3306, SourceSecurityGroupId: !Ref SgWeb, Description: MariaDB desde la web}
+        - {IpProtocol: tcp, FromPort: 22, ToPort: 22, SourceSecurityGroupId: !Ref SgWeb, Description: SSH via servidor web (bastion)}
+      Tags: [{Key: Name, Value: darsr-g13-sg-bd}]
+
+  # ------------------------------------------------------ Base de datos (E3/E4)
+  InstanciaBd:
+    Type: AWS::EC2::Instance
+    DependsOn: [AsocPrivada, EndpointS3]
+    Properties:
+      ImageId: !Ref AmiId
+      InstanceType: !Ref InstanceType
+      KeyName: !Ref KeyName
+      NetworkInterfaces:
+        - DeviceIndex: "0"
+          SubnetId: !Ref SubredPrivada
+          GroupSet: [!Ref SgBd]
+          AssociatePublicIpAddress: false
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: {VolumeSize: 8, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true}
+      Tags: [{Key: Name, Value: darsr-g13-bd}]
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euxo pipefail
+          exec > /var/log/darsr-bd.log 2>&1
+          dnf install -y mariadb1011-server || dnf install -y mariadb105-server
+          IP=$(hostname -I | awk '{print $1}')
+          cat > /etc/my.cnf.d/zz-darsr.cnf <<EOC
+          [mysqld]
+          bind-address = $IP
+          local-infile = 0
+          symbolic-links = 0
+          EOC
+          systemctl enable --now mariadb
+          # Restaura darsr_tienda.sql como darsr_g13, sin el usuario 'tienda'@'%' con ALL PRIVILEGES
+          echo '${SqlGzB64}' | base64 -d | gunzip \
+            | sed -e 's/darsr_tienda/darsr_g13/g' -e '/^CREATE USER/d' -e '/^GRANT/d' -e '/^FLUSH/d' \
+            | mysql
+          echo '${EndurecimientoGzB64}' | base64 -d | gunzip \
+            | sed -e 's/@APP_PASS@/${DbPass}/' -e 's/@WEB_SUBNET@/10.13.1.%/g' \
+            | mysql
+          mysql -e "SELECT COUNT(*) AS productos FROM darsr_g13.productos; SHOW GRANTS FOR 'app'@'10.13.1.%';"
+          echo "darsr-bd listo"
+
+  # -------------------------------------------------------- Servidor web (E3/E4)
+  IpWeb:
+    Type: AWS::EC2::EIP
+    DependsOn: IgwAttach
+    Properties:
+      Domain: vpc
+      Tags: [{Key: Name, Value: darsr-g13-eip-web}]
+
+  InstanciaWeb:
+    Type: AWS::EC2::Instance
+    DependsOn: [AsocPublica, RutaInternet]
+    Properties:
+      ImageId: !Ref AmiId
+      InstanceType: !Ref InstanceType
+      KeyName: !Ref KeyName
+      NetworkInterfaces:
+        - DeviceIndex: "0"
+          SubnetId: !Ref SubredPublica
+          GroupSet: [!Ref SgWeb]
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: {VolumeSize: 8, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true}
+      Tags: [{Key: Name, Value: darsr-g13-web}]
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euxo pipefail
+          exec > /var/log/darsr-web.log 2>&1
+          # Espera a tener salida a Internet (la EIP se asocia despues de crear la instancia)
+          for i in $(seq 1 60); do curl -sf -m 5 https://github.com >/dev/null && break; sleep 5; done
+          dnf install -y httpd mod_ssl git php8.3 php8.3-mysqlnd php8.3-mbstring \
+            || dnf install -y httpd mod_ssl git php php-mysqlnd php-mbstring
+          git clone --depth 1 -b ${Rama} ${RepoUrl} /opt/darsr
+          # Tienda corregida, sin el directorio backup/ (R-G13-03)
+          rm -f /var/www/html/index.html /etc/httpd/conf.d/welcome.conf
+          cp -r /opt/darsr/tienda/web/. /var/www/html/
+          rm -rf /var/www/html/backup
+          chown -R root:apache /var/www/html
+          find /var/www/html -type f -exec chmod 644 {} +
+          # Credenciales fuera del codigo publicado (R-G13-04)
+          install -d -m 750 -o root -g apache /etc/tienda
+          cat > /etc/tienda/secreto.php <<'EOC'
+          <?php return [
+            'DB_HOST' => '${InstanciaBd.PrivateIp}',
+            'DB_USER' => 'app',
+            'DB_PASS' => '${DbPass}',
+            'DB_NAME' => 'darsr_g13',
+            'ADMIN_USER' => 'admin',
+            'ADMIN_HASH' => '${AdminHash}',
+          ];
+          EOC
+          chown root:apache /etc/tienda/secreto.php
+          chmod 640 /etc/tienda/secreto.php
+          # PHP sin errores en pantalla ni version expuesta (R-G13-08)
+          cat > /etc/php.d/99-darsr.ini <<'EOC'
+          expose_php = Off
+          display_errors = Off
+          log_errors = On
+          allow_url_include = Off
+          session.use_strict_mode = 1
+          EOC
+          # Certificado autofirmado para HTTPS (R-G13-07)
+          openssl req -x509 -newkey rsa:2048 -sha256 -days 365 -nodes \
+            -keyout /etc/pki/tls/private/tienda.key -out /etc/pki/tls/certs/tienda.crt \
+            -subj "/CN=${IpWeb}/O=TecnoNorte G13" -addext "subjectAltName=IP:${IpWeb}"
+          chmod 600 /etc/pki/tls/private/tienda.key
+          sed -i -e 's#^SSLCertificateFile .*#SSLCertificateFile /etc/pki/tls/certs/tienda.crt#' \
+                 -e 's#^SSLCertificateKeyFile .*#SSLCertificateKeyFile /etc/pki/tls/private/tienda.key#' \
+                 /etc/httpd/conf.d/ssl.conf
+          cat > /etc/httpd/conf.d/zz-darsr.conf <<'EOC'
+          ServerTokens Prod
+          ServerSignature Off
+          TraceEnable Off
+          SSLProtocol -all +TLSv1.2 +TLSv1.3
+          <Directory "/var/www/html">
+            Options -Indexes -FollowSymLinks
+            AllowOverride None
+            Require all granted
+          </Directory>
+          <FilesMatch "(^\.|\.(bak|old|orig|sql|inc|swp)$)">
+            Require all denied
+          </FilesMatch>
+          Header always set X-Content-Type-Options "nosniff"
+          Header always set X-Frame-Options "DENY"
+          Header always set Referrer-Policy "no-referrer"
+          <VirtualHost *:80>
+            RewriteEngine On
+            RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+          </VirtualHost>
+          EOC
+          systemctl enable --now httpd
+          echo "darsr-web listo"
+
+  AsocIpWeb:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      AllocationId: !GetAtt IpWeb.AllocationId
+      InstanceId: !Ref InstanciaWeb
+
+Outputs:
+  UrlTienda:
+    Value: !Sub https://${IpWeb}
+  IpPublicaWeb:
+    Value: !Ref IpWeb
+  IpPrivadaWeb:
+    Value: !GetAtt InstanciaWeb.PrivateIp
+  IpPrivadaBd:
+    Value: !GetAtt InstanciaBd.PrivateIp
+  VpcId:
+    Value: !Ref Vpc
+  SubredPublicaId:
+    Value: !Ref SubredPublica
+  SubredPrivadaId:
+    Value: !Ref SubredPrivada
+  IgwId:
+    Value: !Ref Igw
+  TablaPublicaId:
+    Value: !Ref TablaPublica
+  TablaPrivadaId:
+    Value: !Ref TablaPrivada
+  SgWebId:
+    Value: !Ref SgWeb
+  SgBdId:
+    Value: !Ref SgBd
+  InstanciaWebId:
+    Value: !Ref InstanciaWeb
+  InstanciaBdId:
+    Value: !Ref InstanciaBd
