@@ -36,7 +36,7 @@ button.danger:hover{background:rgba(215,25,28,.1)}
 nav.tabs{display:flex;gap:2px;flex-wrap:wrap;padding:10px 20px 0;background:var(--bg);position:sticky;top:52px;z-index:40}
 nav.tabs button{background:var(--panel-2);color:var(--suave);border:1px solid var(--borde);border-bottom:0;border-radius:8px 8px 0 0;padding:8px 13px;font-size:13px}
 nav.tabs button.active{background:var(--panel);color:var(--rojo);box-shadow:0 -2px 0 var(--rojo) inset}
-main{max-width:1120px;margin:0 auto;padding:18px 20px 70px}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 70px}
 .panel{background:var(--panel);border:1px solid var(--borde);border-radius:var(--radio);padding:20px;box-shadow:var(--sombra);margin-bottom:18px}
 h1,h2,h3{margin:.2em 0 .5em}
 h2.titulo{font-size:20px;color:var(--texto);border-left:4px solid var(--rojo);padding-left:10px}
@@ -50,8 +50,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:7px 9px;border-bottom:1px solid var(--borde);text-align:left;vertical-align:top}
 th{background:var(--panel-2);font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--suave);position:sticky;top:0}
 tr:hover td{background:var(--panel-2)}
+td.id,th.id{white-space:nowrap}
 input,select,textarea{font-family:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--borde);border-radius:6px;background:var(--panel);color:var(--texto);width:100%}
 textarea{resize:vertical;min-height:70px}
+textarea.falta,input.falta{border-color:var(--rojoR);background:rgba(215,25,28,.06)}
 label.f{display:block;margin:10px 0}
 label.f span{display:block;font-size:12px;font-weight:600;color:var(--suave);margin-bottom:4px}
 .row{display:grid;gap:10px}
@@ -59,28 +61,36 @@ label.f span{display:block;font-size:12px;font-weight:600;color:var(--suave);mar
 .r3{grid-template-columns:1fr 1fr 1fr}
 .badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap}
 .n-bajo{background:var(--verde)} .n-medio{background:var(--amarillo);color:#4a3b00} .n-alto{background:var(--naranjo)} .n-critico{background:var(--rojoR)}
+.e-pendiente{background:#8a94a6} .e-aprobada,.e-completada{background:var(--verde)} .e-fallida{background:var(--rojoR)} .e-en-progreso{background:var(--amarillo);color:#4a3b00}
 .scroll{overflow-x:auto}
-.heat{border-collapse:separate;border-spacing:3px}
-.heat td{width:72px;height:56px;text-align:center;border-radius:6px;color:#fff;font-weight:700;font-size:12px;border:0;padding:4px}
+.heat{border-collapse:separate;border-spacing:3px;width:auto}
+.heat td{width:64px;height:50px;text-align:center;border-radius:6px;color:#fff;font-weight:700;font-size:12px;border:0;padding:4px}
 .heat td.axis{background:transparent;color:var(--suave);font-weight:600;width:auto;height:auto}
 .heat .ids{font-size:10px;font-weight:600;display:block;margin-top:2px;opacity:.95}
+.heats{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.heats h4{margin:0 0 6px;font-size:13px}
 .pill{font-size:11px;background:var(--panel-2);border:1px solid var(--borde);border-radius:20px;padding:2px 8px;color:var(--suave)}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;background:var(--panel-2);border:1px solid var(--borde);border-radius:6px;padding:2px 6px;margin:0 4px 4px 0}
+.chip button{background:transparent;color:var(--rojoR);padding:0 2px;font-size:12px;line-height:1}
 details.guia{background:var(--panel-2);border:1px solid var(--borde);border-radius:8px;padding:10px 12px;margin-bottom:14px}
 details.guia summary{cursor:pointer;font-weight:600;font-size:13px}
 details.guia table{margin-top:10px}
-.est{display:inline-flex;align-items:center;gap:5px}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--azul);color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;box-shadow:var(--sombra);opacity:0;pointer-events:none;transition:.25s;z-index:100}
 .toast.show{opacity:1}
 .addbar{display:flex;justify-content:flex-end;margin-top:10px}
 .cell-del{text-align:center}
 .flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .tag{font-size:11px;font-weight:700;color:var(--rojo)}
+.aviso{border-left:4px solid var(--naranjo);background:rgba(240,111,32,.08);padding:8px 12px;border-radius:6px;font-size:13px;margin:10px 0}
+.ok{color:var(--verde);font-weight:700}
+.mal{color:var(--rojoR);font-weight:700}
 progress{width:100%;height:10px;border-radius:6px;overflow:hidden}
 hr{border:0;border-top:1px solid var(--borde);margin:16px 0}
+.caps{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.caps img{max-width:220px;max-height:140px;border:1px solid var(--borde);border-radius:4px}
 /* ===== Documento / impresión ===== */
-#doc-render{background:#fff;color:#111;padding:0}
-#doc-render h1,#doc-render h2,#doc-render h3{color:#111}
 #doc-print{display:none}
+#doc-print .caps img{max-width:48%;max-height:none}
 @media print{
   header.top,nav.tabs,.no-print,#toast{display:none!important}
   main{max-width:none;padding:0}
@@ -88,11 +98,13 @@ hr{border:0;border-top:1px solid var(--borde);margin:16px 0}
   #doc-print{display:block}
   .tab-sec{display:none!important}
   #tab-documento{display:block!important}
-  body{background:#fff}
+  body{background:#fff;color:#111}
   .pagebreak{page-break-before:always}
-  table{font-size:11px}
-  th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table{font-size:10.5px}
+  th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;position:static}
   .badge,.heat td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .heats,.heat,tr,img{page-break-inside:avoid}
+  h2,h3{page-break-after:avoid}
 }
 </style>
 </head>
@@ -111,18 +123,7 @@ hr{border:0;border-top:1px solid var(--borde);margin:16px 0}
 
 <nav class="tabs no-print" id="tabs"></nav>
 
-<main>
-  <section id="tab-resumen" class="tab-sec"></section>
-  <section id="tab-alcance" class="tab-sec" hidden></section>
-  <section id="tab-inventario" class="tab-sec" hidden></section>
-  <section id="tab-identificacion" class="tab-sec" hidden></section>
-  <section id="tab-matriz" class="tab-sec" hidden></section>
-  <section id="tab-tratamiento" class="tab-sec" hidden></section>
-  <section id="tab-migracion" class="tab-sec" hidden></section>
-  <section id="tab-verificacion" class="tab-sec" hidden></section>
-  <section id="tab-politica" class="tab-sec" hidden></section>
-  <section id="tab-documento" class="tab-sec" hidden></section>
-</main>
+<main id="main"></main>
 
 <div class="toast" id="toast"></div>
 
@@ -133,60 +134,181 @@ hr{border:0;border-top:1px solid var(--borde);margin:16px 0}
    Matriz de riesgos R = P × I según la Guía Didáctica de Cálculo de Riesgos.
    ========================================================================= */
 
-const LS_KEY = 'darsr_proyecto_v1';
+const LS_KEY = 'darsr_proyecto_g13';
 
 /* ---- Escala de referencia (Guía Didáctica) ---- */
-const ESCALA_P = [
-  "",
+const ESCALA_P = ["",
   "Menos de 1 ataque al año en el sector",
   "1–2 ataques al año, vulnerabilidades menores",
   "3–5 ataques al año, vulnerabilidades conocidas",
   "6–10 ataques al año, intentos documentados",
-  "Más de 10 ataques al año o intentos activos"
-];
-const ESCALA_I = [
-  "",
+  "Más de 10 ataques al año o intentos activos"];
+const ESCALA_I = ["",
   "Menos de 50 usuarios, datos no clasificados",
   "50–500 usuarios, datos internos",
   "500–5.000 usuarios, datos personales",
   "5.000–50.000 usuarios, datos financieros o sistemas críticos",
-  "Más de 50.000 usuarios, operación paralizada o violación legal"
-];
+  "Más de 50.000 usuarios, operación paralizada o violación legal"];
+const ACCION = {Bajo:"Monitorear", Medio:"Mejorar controles", Alto:"Intervenir pronto", "Crítico":"Intervenir ya"};
 
-/* ---- Catálogo de controles ISO/IEC 27001:2022 — Anexo A (selección) ---- */
-const CONTROLES = [
-  "A.5.7 Inteligencia de amenazas","A.5.14 Transferencia de información","A.5.15 Control de acceso",
-  "A.5.17 Información de autenticación","A.5.18 Derechos de acceso","A.5.23 Seguridad para uso de servicios en la nube",
-  "A.5.29 Seguridad durante la disrupción","A.5.31 Requisitos legales, estatutarios y contractuales",
-  "A.5.34 Privacidad y protección de PII","A.6.3 Concienciación y formación",
-  "A.8.2 Derechos de acceso privilegiado","A.8.3 Restricción de acceso a la información",
-  "A.8.4 Acceso al código fuente","A.8.5 Autenticación segura","A.8.9 Gestión de la configuración",
-  "A.8.12 Prevención de fuga de datos","A.8.13 Respaldo de la información","A.8.15 Registro (logging)",
-  "A.8.16 Actividades de monitoreo","A.8.20 Seguridad de redes","A.8.21 Seguridad de servicios de red",
-  "A.8.22 Segregación de redes","A.8.23 Filtrado web","A.8.24 Uso de criptografía",
-  "A.8.25 Ciclo de vida de desarrollo seguro","A.8.26 Requisitos de seguridad de aplicaciones",
-  "A.8.27 Arquitectura de sistemas segura","A.8.28 Codificación segura"
-];
+/* ---- Catálogo completo ISO/IEC 27001:2022 — Anexo A (93 controles) ---- */
+const CATALOGO_TXT = `5.1|Políticas de seguridad de la información
+5.2|Roles y responsabilidades de seguridad de la información
+5.3|Segregación de funciones
+5.4|Responsabilidades de la dirección
+5.5|Contacto con las autoridades
+5.6|Contacto con grupos de interés especial
+5.7|Inteligencia de amenazas
+5.8|Seguridad de la información en la gestión de proyectos
+5.9|Inventario de información y otros activos asociados
+5.10|Uso aceptable de la información y otros activos asociados
+5.11|Devolución de activos
+5.12|Clasificación de la información
+5.13|Etiquetado de la información
+5.14|Transferencia de información
+5.15|Control de acceso
+5.16|Gestión de identidades
+5.17|Información de autenticación
+5.18|Derechos de acceso
+5.19|Seguridad de la información en las relaciones con proveedores
+5.20|Tratamiento de la seguridad en los acuerdos con proveedores
+5.21|Gestión de la seguridad en la cadena de suministro TIC
+5.22|Seguimiento, revisión y gestión de cambios de servicios de proveedores
+5.23|Seguridad de la información para el uso de servicios en la nube
+5.24|Planificación y preparación de la gestión de incidentes
+5.25|Evaluación y decisión sobre eventos de seguridad de la información
+5.26|Respuesta a incidentes de seguridad de la información
+5.27|Aprendizaje de los incidentes de seguridad de la información
+5.28|Recopilación de evidencias
+5.29|Seguridad de la información durante una disrupción
+5.30|Preparación de las TIC para la continuidad del negocio
+5.31|Requisitos legales, estatutarios, reglamentarios y contractuales
+5.32|Derechos de propiedad intelectual
+5.33|Protección de los registros
+5.34|Privacidad y protección de la información de identificación personal (PII)
+5.35|Revisión independiente de la seguridad de la información
+5.36|Cumplimiento de políticas, reglas y normas de seguridad de la información
+5.37|Procedimientos operativos documentados
+6.1|Investigación de antecedentes
+6.2|Términos y condiciones del empleo
+6.3|Concienciación, educación y formación en seguridad de la información
+6.4|Proceso disciplinario
+6.5|Responsabilidades tras la finalización o cambio de empleo
+6.6|Acuerdos de confidencialidad o no divulgación
+6.7|Trabajo remoto
+6.8|Notificación de eventos de seguridad de la información
+7.1|Perímetros de seguridad física
+7.2|Controles físicos de entrada
+7.3|Seguridad de oficinas, despachos e instalaciones
+7.4|Monitoreo de la seguridad física
+7.5|Protección contra amenazas físicas y ambientales
+7.6|Trabajo en áreas seguras
+7.7|Escritorio y pantalla limpios
+7.8|Ubicación y protección de equipos
+7.9|Seguridad de los activos fuera de las instalaciones
+7.10|Medios de almacenamiento
+7.11|Servicios de suministro
+7.12|Seguridad del cableado
+7.13|Mantenimiento de equipos
+7.14|Eliminación o reutilización segura de equipos
+8.1|Dispositivos de punto final del usuario
+8.2|Derechos de acceso privilegiado
+8.3|Restricción de acceso a la información
+8.4|Acceso al código fuente
+8.5|Autenticación segura
+8.6|Gestión de la capacidad
+8.7|Protección contra malware
+8.8|Gestión de vulnerabilidades técnicas
+8.9|Gestión de la configuración
+8.10|Eliminación de información
+8.11|Enmascaramiento de datos
+8.12|Prevención de fuga de datos
+8.13|Respaldo de la información
+8.14|Redundancia de las instalaciones de procesamiento de información
+8.15|Registro (logging)
+8.16|Actividades de monitoreo
+8.17|Sincronización de relojes
+8.18|Uso de programas utilitarios privilegiados
+8.19|Instalación de software en sistemas operativos
+8.20|Seguridad de redes
+8.21|Seguridad de los servicios de red
+8.22|Segregación de redes
+8.23|Filtrado web
+8.24|Uso de criptografía
+8.25|Ciclo de vida de desarrollo seguro
+8.26|Requisitos de seguridad de las aplicaciones
+8.27|Arquitectura de sistemas y principios de ingeniería seguros
+8.28|Codificación segura
+8.29|Pruebas de seguridad en desarrollo y aceptación
+8.30|Desarrollo externalizado
+8.31|Separación de los entornos de desarrollo, prueba y producción
+8.32|Gestión de cambios
+8.33|Información de prueba
+8.34|Protección de los sistemas de información durante las pruebas de auditoría`;
+const CAT_TEMA = {"5":"Organizacionales","6":"Personas","7":"Físicos","8":"Tecnológicos"};
+const CATALOGO = CATALOGO_TXT.split('\n').map(l=>{const [c,n]=l.split('|');return {cod:'A.'+c,nombre:n,tema:CAT_TEMA[c.split('.')[0]]};});
+const CAT_POR_COD = Object.fromEntries(CATALOGO.map(c=>[c.cod,c]));
 
 /* ============================ DATOS DEL CASO ============================ */
 function datosPorDefecto(){ return {
-  grupo:"4",
+  grupo:"13",
   integrantes:"Savka Carvajal · Carlos Villarroel · Esteban Ardiles",
-  fecha:"2026-11-27",
-  urlSistema:"https://darsr-grupo4.pages.dev",
-  urlRepo:"https://github.com/savkacarvajal/darsr-grupo4",
+  fecha:"2026-11-29",
+  urlSistema:"https://darsr-grupo13.pages.dev",
+  urlRepo:"https://github.com/savkacarvajal/darsr-grupo13",
   alcance:{
-    descripcion:"El SGSI cubre la infraestructura TI que soporta la tienda web TecnoNorte, en su estado actual on premise y su estado destino on cloud (AWS): servidor web (Apache 2.4 + PHP 8.3), base de datos MariaDB (base darsr_tienda con datos personales de clientes), equipos de red perimetral e interna con segmentación en VLAN, servidor de archivos (Samba) y el proceso de migración hacia la VPC 10.4.0.0/16 en AWS. Quedan fuera de alcance los equipos personales de usuarios finales y la red del ISP, salvo el punto de interconexión de borde.",
+    descripcion:"El SGSI cubre la infraestructura TI que soporta la tienda web TecnoNorte, en su estado actual on premise y su estado destino on cloud (AWS): servidor web (Apache 2.4 + PHP 8.3), base de datos MariaDB (base darsr_tienda con datos personales de clientes), equipos de red perimetral e interna con segmentación en VLAN, servidor de archivos (Samba) y el proceso de migración hacia la VPC 10.13.0.0/16 en AWS. Quedan fuera de alcance los equipos personales de usuarios finales y la red del ISP, salvo el punto de interconexión de borde.",
     objetivos:"1) Preservar confidencialidad, integridad y disponibilidad de la tienda y de los datos personales durante y después de la migración. 2) Eliminar las falencias detectadas en la arquitectura, la aplicación y la base de datos on premise. 3) Aplicar mínimo privilegio, segregación de redes y cifrado (tránsito y reposo) en AWS. 4) Cumplir el marco normativo (ISO 27001/27002:2022, NIST CSF 2.0, Ley 21.663 y Ley 21.719).",
     criterio:"Aceptable: riesgo residual ≤ 9 (niveles Bajo y Medio), se acepta con monitoreo. No aceptable: riesgo Alto (10–16) y Crítico (17–25), con obligación de tratar hasta reducir el riesgo residual a ≤ 9 (objetivo deseable ≤ 6). Todo riesgo que tras el tratamiento permanezca > 9 debe justificar un nuevo tratamiento o una aceptación formal documentada por la dirección."
   },
+  especificaciones:{
+    zonas:[
+      {zona:"Internet / ISP",segmento:"Enlace WAN del proveedor",vlan:"99",proposito:"Salida a Internet del router de borde."},
+      {zona:"DMZ",segmento:"200.100.0.0/29",vlan:"100",proposito:"Servicios publicados hacia Internet."},
+      {zona:"LAN Usuarios",segmento:"192.168.10.0/24",vlan:"10",proposito:"Estaciones de trabajo del personal (DHCP)."},
+      {zona:"LAN Servidores",segmento:"192.168.20.0/24",vlan:"20",proposito:"Servidores internos de la organización."},
+      {zona:"AWS (destino)",segmento:"10.13.0.0/16",vlan:"—",proposito:"VPC de destino de la migración (N = 13)."}
+    ],
+    equipos:[
+      {equipo:"Internet / ISP",interfaz:"—",ip:"—",servicios:"Enlace del proveedor, conectado al Switch DMZ (VLAN 99).",obs:""},
+      {equipo:"Router",interfaz:"G0/0.99",ip:"IP del proveedor",servicios:"Cisco: interfaz externa, NAT outside.",obs:"Credenciales cisco/cisco → R-G13-09"},
+      {equipo:"Router",interfaz:"G0/0.100",ip:"200.100.0.6/29",servicios:"Gateway de la DMZ, NAT inside.",obs:""},
+      {equipo:"Switch DMZ",interfaz:"Acceso / troncal",ip:"—",servicios:"Cisco: VLAN 99 y 100, troncal hacia el router.",obs:"Credenciales cisco/cisco → R-G13-09"},
+      {equipo:"Servidor web",interfaz:"ens2",ip:"200.100.0.1/29",servicios:"Ubuntu Server: Apache + PHP (80), tienda TecnoNorte; SSH (22).",obs:"Solo HTTP → R-G13-07; SSH expuesto → R-G13-09"},
+      {equipo:"Base de datos",interfaz:"ens2",ip:"200.100.0.3/29",servicios:"Ubuntu Server: MariaDB (3306), base darsr_tienda; SSH (22).",obs:"BD con PII en la DMZ → R-G13-06"},
+      {equipo:"Router",interfaz:"G0/1",ip:"192.168.10.1/24",servicios:"Gateway VLAN 10 y servidor DHCP de usuarios.",obs:""},
+      {equipo:"Switch",interfaz:"Acceso VLAN 10",ip:"—",servicios:"Cisco: puertos de acceso VLAN 10.",obs:""},
+      {equipo:"Estación de trabajo",interfaz:"eth0 / ens2",ip:"DHCP",servicios:"Cliente de la LAN de usuarios y equipo de auditoría.",obs:""},
+      {equipo:"Router",interfaz:"G0/2",ip:"192.168.20.1/24",servicios:"Gateway VLAN 20.",obs:""},
+      {equipo:"Switch 2",interfaz:"Acceso VLAN 20",ip:"—",servicios:"Cisco: puertos de acceso VLAN 20.",obs:""},
+      {equipo:"Servidor de archivos",interfaz:"ens2",ip:"192.168.20.10/24",servicios:"Ubuntu Server: Samba (445), carpetas compartidas; SSH (22).",obs:"Credenciales cisco/cisco → R-G13-09"}
+    ],
+    tienda:[
+      {componente:"Tecnología",descripcion:"Apache 2.4 + PHP 8.3 sobre Ubuntu Server 24.04, protocolo HTTP (puerto 80).",obs:"Sin cifrado en tránsito → R-G13-07"},
+      {componente:"index.php",descripcion:"Catálogo de productos con buscador.",obs:"SQL concatenado (línea 3) → R-G13-01; error de BD visible (línea 19) → R-G13-08"},
+      {componente:"carrito.php",descripcion:"Carrito de compras basado en sesión.",obs:"Cookie de sesión sin flags Secure/HttpOnly/SameSite → R-G13-16"},
+      {componente:"checkout.php",descripcion:"Formulario de compra: registra datos personales del cliente (nombre, RUT, correo, teléfono, dirección) y el pedido.",obs:"Sin validación ni token CSRF → R-G13-15 / R-G13-16; stock sin control (línea 14) → R-G13-17"},
+      {componente:"admin.php",descripcion:"Panel de administración con el listado de pedidos y datos de clientes.",obs:"Sin autenticación → R-G13-02"},
+      {componente:"config.php",descripcion:"Parámetros de conexión a la base de datos (servidor, usuario, contraseña y nombre de la base).",obs:"Contraseña en texto plano (línea 6) → R-G13-04"},
+      {componente:"backup/",descripcion:"Directorio con respaldo de configuración publicado en el sitio.",obs:"config.php.bak descargable → R-G13-03"}
+    ],
+    bd:[
+      {componente:"Motor",descripcion:"MariaDB 10.11 sobre Ubuntu Server 24.04, puerto 3306.",obs:"3306 alcanzable desde la DMZ → R-G13-06"},
+      {componente:"Base",descripcion:"darsr_tienda (script darsr_tienda.sql). En AWS se restaura como darsr_g13.",obs:""},
+      {componente:"Tabla productos",descripcion:"id, nombre, descripcion, precio, stock.",obs:""},
+      {componente:"Tabla clientes",descripcion:"id, nombre, rut, email, telefono, direccion, creado (datos personales).",obs:"PII sin cifrar → R-G13-13 / R-G13-14"},
+      {componente:"Tabla pedidos",descripcion:"id, cliente_id, fecha, total, estado.",obs:""},
+      {componente:"Tabla detalle_pedido",descripcion:"id, pedido_id, producto_id, cantidad, precio.",obs:""},
+      {componente:"Usuario de aplicación",descripcion:"tienda, con acceso desde cualquier host ('%') y privilegios ALL sobre todas las bases.",obs:"GRANT ALL ON *.* (líneas 65-66) → R-G13-05"}
+    ]
+  },
   inventario:[
-    {id:"A-01",activo:"Router de borde (Cisco)",tipo:"Red",zona:"Perímetro/DMZ (99/100)",ip:"200.100.0.6/29",servicio:"Enrutamiento, NAT, DHCP",clasif:"Interna",resp:"Administrador de red"},
+    {id:"A-01",activo:"Router de borde (Cisco)",tipo:"Red",zona:"Perímetro / DMZ / LAN (99, 100, 10, 20)",ip:"G0/0.99 IP proveedor · G0/0.100 200.100.0.6/29 · G0/1 192.168.10.1/24 · G0/2 192.168.20.1/24",servicio:"Enrutamiento, NAT, DHCP (VLAN 10)",clasif:"Interna",resp:"Administrador de red"},
     {id:"A-02",activo:"Switch DMZ (Cisco)",tipo:"Red",zona:"DMZ (99/100)",ip:"—",servicio:"Troncal VLAN 99/100",clasif:"Interna",resp:"Administrador de red"},
     {id:"A-03",activo:"Servidor web (Apache+PHP, tienda)",tipo:"Servidor",zona:"DMZ (100)",ip:"200.100.0.1/29",servicio:"HTTP 80, SSH 22",clasif:"Pública (servicio)",resp:"Administrador de sistemas"},
     {id:"A-04",activo:"Base de datos (MariaDB darsr_tienda)",tipo:"Servidor/Datos",zona:"DMZ (100)",ip:"200.100.0.3/29",servicio:"MySQL 3306, SSH 22",clasif:"Confidencial/Restringida",resp:"DBA"},
     {id:"A-05",activo:"Datos personales de clientes (tabla clientes)",tipo:"Información",zona:"En A-04",ip:"—",servicio:"—",clasif:"Restringida (PII — Ley 21.719)",resp:"Encargado de datos"},
-    {id:"A-06",activo:"Código fuente y configuración de la tienda",tipo:"Información",zona:"A-03",ip:"—",servicio:"—",clasif:"Confidencial",resp:"Desarrollo"},
+    {id:"A-06",activo:"Código fuente y configuración de la tienda",tipo:"Información",zona:"En A-03",ip:"—",servicio:"—",clasif:"Confidencial",resp:"Desarrollo"},
     {id:"A-07",activo:"Switch acceso VLAN 10 (Cisco)",tipo:"Red",zona:"LAN Usuarios (10)",ip:"—",servicio:"Acceso VLAN 10",clasif:"Interna",resp:"Administrador de red"},
     {id:"A-08",activo:"Estación de trabajo / auditoría",tipo:"Cliente",zona:"LAN Usuarios (10)",ip:"DHCP",servicio:"Cliente de red",clasif:"Interna",resp:"Usuario / Auditor"},
     {id:"A-09",activo:"Switch 2 acceso VLAN 20 (Cisco)",tipo:"Red",zona:"LAN Servidores (20)",ip:"—",servicio:"Acceso VLAN 20",clasif:"Interna",resp:"Administrador de red"},
@@ -194,74 +316,161 @@ function datosPorDefecto(){ return {
     {id:"A-11",activo:"Enlace ISP / Internet",tipo:"Comunicaciones",zona:"Perímetro (99)",ip:"IP del proveedor",servicio:"WAN",clasif:"Interna",resp:"Proveedor / Red"}
   ],
   riesgos:[
-    {n:1,activo:"Servidor web / Base de datos",amenaza:"Inyección de comandos SQL",vuln:"Entrada $_GET['q'] concatenada directa en la consulta del buscador",fuente:"web/index.php:3 — OWASP A03:2021 Injection",p:5,i:5,opcion:"Mitigar",control:"A.8.28 Codificación segura; A.8.26 Requisitos de seguridad de aplicaciones",accion:"Reescribir consultas con prepared statements (parámetros enlazados)",pr:1,ir:5},
-    {n:2,activo:"Datos personales de clientes",amenaza:"Acceso no autorizado / divulgación de PII",vuln:"Panel de administración sin autenticación",fuente:"web/admin.php — OWASP A01:2021 / Ley 21.719",p:5,i:5,opcion:"Mitigar",control:"A.5.15 Control de acceso; A.8.5 Autenticación segura; A.8.3 Restricción de acceso",accion:"Autenticación en admin.php (login + sesión), rol admin y bloqueo tras intentos",pr:1,ir:5},
-    {n:3,activo:"Credenciales BD / Servidor web",amenaza:"Divulgación de credenciales",vuln:"Respaldo config.php.bak expuesto en el webroot",fuente:"web/backup/config.php.bak",p:4,i:5,opcion:"Mitigar",control:"A.8.9 Gestión de la configuración; A.8.12 Prevención de fuga de datos",accion:"Eliminar backup/ del webroot; respaldos fuera del sitio con acceso restringido",pr:1,ir:4},
-    {n:4,activo:"Código fuente / Base de datos",amenaza:"Robo de credenciales",vuln:"Credenciales embebidas y débiles en código publicado",fuente:"web/config.php:6 (Tienda2024); repositorio público",p:4,i:5,opcion:"Mitigar",control:"A.8.24 Uso de criptografía; A.5.17 Información de autenticación; A.8.4 Acceso al código fuente",accion:"Secretos fuera del código (variables de entorno / AWS Secrets Manager); rotar contraseña robusta",pr:1,ir:5},
-    {n:5,activo:"Base de datos",amenaza:"Escalada de privilegios / movimiento lateral",vuln:"Usuario de BD con ALL PRIVILEGES y acceso desde cualquier host",fuente:"bd/darsr_tienda.sql:65-66 (GRANT ALL ... 'tienda'@'%')",p:4,i:5,opcion:"Mitigar",control:"A.8.2 Derechos de acceso privilegiado; A.5.18 Derechos de acceso",accion:"GRANT SELECT,INSERT,UPDATE,DELETE ON darsr_g4.* TO 'app'@'10.4.1.%' (mínimo privilegio)",pr:1,ir:5},
-    {n:6,activo:"Base de datos",amenaza:"Acceso directo a la BD desde Internet",vuln:"BD con PII ubicada en la DMZ y puerto 3306 alcanzable",fuente:"Especificaciones pág. 2 (DMZ 200.100.0.0/29, BD 200.100.0.3); topología",p:4,i:5,opcion:"Mitigar",control:"A.8.22 Segregación de redes; A.8.20 Seguridad de redes",accion:"BD en subred privada 10.4.2.0/24 sin IP pública; 3306 solo desde el SG del servidor web",pr:1,ir:5},
-    {n:7,activo:"Servidor web / PII en tránsito",amenaza:"Intercepción (MITM) / sniffing",vuln:"Sin cifrado en tránsito (solo HTTP:80)",fuente:"Especificaciones pág. 3 (protocolo HTTP puerto 80)",p:3,i:4,opcion:"Mitigar",control:"A.8.24 Uso de criptografía",accion:"Habilitar HTTPS/TLS (certificado); redirigir 80→443",pr:1,ir:4},
-    {n:8,activo:"Servidor web",amenaza:"Reconocimiento / fuga de información",vuln:"Mensajes de error de BD mostrados al usuario",fuente:"web/index.php:19; web/config.php:11",p:3,i:3,opcion:"Mitigar",control:"A.8.28 Codificación segura",accion:"Manejo genérico de errores + registro interno (sin exponer detalle)",pr:1,ir:3},
-    {n:9,activo:"Todos los servidores y equipos",amenaza:"Acceso no autorizado / fuerza bruta",vuln:"Credenciales por defecto iguales (cisco/cisco) y SSH expuesto",fuente:"Especificaciones pág. 3 (usuario cisco / contraseña cisco)",p:4,i:5,opcion:"Mitigar",control:"A.8.5 Autenticación segura; A.5.17 Información de autenticación; A.8.2 Derechos de acceso privilegiado",accion:"Claves únicas y robustas por equipo; llaves SSH + MFA; 22 solo desde IP de administración",pr:1,ir:5},
-    {n:10,activo:"Infraestructura",amenaza:"Actividad maliciosa no detectada",vuln:"Ausencia de registro y monitoreo (logging/auditoría)",fuente:"No existe logging en la aplicación ni auditoría descrita",p:3,i:3,opcion:"Mitigar",control:"A.8.15 Registro; A.8.16 Actividades de monitoreo",accion:"Logging de aplicación + CloudTrail en AWS; revisión periódica",pr:2,ir:3},
-    {n:11,activo:"Cuenta AWS",amenaza:"Compromiso de la cuenta cloud / cobros indebidos",vuln:"Cuenta nueva sin MFA, sin IAM, Security Groups abiertos",fuente:"Pauta punto 3 (requisitos de aseguramiento)",p:3,i:5,opcion:"Mitigar",control:"A.5.23 Seguridad para uso de servicios en la nube; A.5.15 Control de acceso",accion:"MFA en cuenta root, usuario IAM de administración y AWS Budgets con alerta",pr:1,ir:5},
-    {n:12,activo:"Datos de la base de datos",amenaza:"Pérdida / corrupción durante la migración",vuln:"Migración sin respaldo verificado ni plan de rollback",fuente:"Pauta punto 3 (despliegue de BD)",p:3,i:4,opcion:"Mitigar",control:"A.8.13 Respaldo de la información; A.5.29 Seguridad durante la disrupción",accion:"Respaldo verificado del .sql antes de migrar; plan de rollback; validación post-migración",pr:1,ir:4},
-    {n:13,activo:"Datos en reposo (volúmenes)",amenaza:"Divulgación de PII en reposo",vuln:"Volúmenes EBS sin cifrar",fuente:"Pauta punto 3 (cifrado en reposo)",p:2,i:5,opcion:"Mitigar",control:"A.8.24 Uso de criptografía",accion:"Cifrado en reposo de volúmenes EBS y snapshots",pr:1,ir:5},
-    {n:14,activo:"Datos personales (PII)",amenaza:"Sanción regulatoria / daño reputacional",vuln:"Tratamiento de PII sin medidas de seguridad adecuadas",fuente:"Ley 21.719 de Protección de Datos Personales",p:3,i:4,opcion:"Mitigar",control:"A.5.34 Privacidad y protección de PII; A.5.31 Requisitos legales",accion:"Medidas técnicas y organizativas sobre PII; cifrado y control de acceso",pr:1,ir:4},
-    {n:15,activo:"Servidor web",amenaza:"XSS / inyección por entrada no validada",vuln:"Falta de validación de entrada en checkout.php (hay codificación de salida con h())",fuente:"web/checkout.php",p:2,i:3,opcion:"Mitigar",control:"A.8.28 Codificación segura",accion:"Validación de entrada en checkout.php",pr:1,ir:3}
+    {n:1,activo:"Servidor web / Base de datos",amenaza:"Inyección de comandos SQL",vuln:"Entrada $_GET['q'] concatenada directa en la consulta del buscador",fuente:"web/index.php:3 — OWASP A03:2021 Injection",
+     just:"P=5: el buscador es público y sin autenticación; la inyección SQL se explota con herramientas automáticas (sqlmap) y los sitios expuestos reciben escaneos automatizados continuos (intentos activos). Fuente: OWASP Top 10:2021 A03 Injection. I=5: permite leer y alterar toda la base con PII (RUT, dirección) → violación de la Ley 21.719 y posible paralización de la tienda.",
+     p:5,i:5,opcion:"Mitigar",control:"A.8.28 Codificación segura; A.8.26 Requisitos de seguridad de las aplicaciones",accion:"Reescribir consultas con prepared statements (parámetros enlazados)",pr:1,ir:5,nuevo:""},
+    {n:2,activo:"Datos personales de clientes",amenaza:"Acceso no autorizado / divulgación de PII",vuln:"Panel de administración sin autenticación",fuente:"web/admin.php; enlace «Admin» visible en web/header.php — OWASP A01:2021",
+     just:"P=5: basta abrir /admin.php, que además aparece en el menú del sitio; no requiere ninguna técnica. Fuente: OWASP Top 10:2021 A01 Broken Access Control (categoría n.º 1). I=5: expone nombre, RUT, correo, teléfono y dirección de todos los clientes → violación legal (Ley 21.719).",
+     p:5,i:5,opcion:"Mitigar",control:"A.5.15 Control de acceso; A.8.5 Autenticación segura; A.8.3 Restricción de acceso a la información",accion:"Autenticación en admin.php (login + sesión), rol admin y bloqueo tras intentos",pr:1,ir:5,nuevo:""},
+    {n:3,activo:"Credenciales BD / Servidor web",amenaza:"Divulgación de credenciales",vuln:"Respaldo config.php.bak expuesto en el webroot (directorio backup/ publicado)",fuente:"web/backup/config.php.bak",
+     just:"P=4: los nombres backup/ y *.bak están en los diccionarios por defecto de herramientas de descubrimiento (dirb, gobuster) usadas en ataques documentados. Fuente: OWASP WSTG-CONF-04 (archivos de respaldo sin referencia). I=5: entrega usuario y contraseña de una cuenta de BD con ALL PRIVILEGES → compromiso total de los datos.",
+     p:4,i:5,opcion:"Mitigar",control:"A.8.9 Gestión de la configuración; A.8.12 Prevención de fuga de datos",accion:"Eliminar backup/ del webroot; respaldos fuera del sitio con acceso restringido; deshabilitar listado de directorios",pr:1,ir:4,nuevo:""},
+    {n:4,activo:"Código fuente / Base de datos",amenaza:"Robo de credenciales",vuln:"Credenciales embebidas y débiles en código publicado",fuente:"web/config.php:6 (Tienda2024); repositorio público",
+     just:"P=4: los secretos en repositorios públicos se detectan con escáneres automáticos (gitleaks, trufflehog) y la contraseña sigue un patrón predecible. Fuente: OWASP A07:2021 / CWE-798 (credenciales embebidas). I=5: da acceso a la base completa con PII.",
+     p:4,i:5,opcion:"Mitigar",control:"A.5.17 Información de autenticación; A.8.4 Acceso al código fuente; A.8.24 Uso de criptografía",accion:"Secretos fuera del código (variables de entorno / archivo fuera del webroot / AWS Secrets Manager); rotar a contraseña robusta",pr:1,ir:5,nuevo:""},
+    {n:5,activo:"Base de datos",amenaza:"Escalada de privilegios / movimiento lateral",vuln:"Usuario de BD con ALL PRIVILEGES sobre todas las bases y acceso desde cualquier host",fuente:"bd/darsr_tienda.sql:65-66 (GRANT ALL PRIVILEGES ON *.* TO 'tienda'@'%')",
+     just:"P=4: se explota en cadena con R-01, R-03 y R-04, que entregan la sesión o la contraseña de este usuario. Fuente: CIS Benchmark MariaDB (principio de mínimo privilegio). I=5: ALL ON *.* permite borrar o alterar cualquier base y crear usuarios → operación paralizada.",
+     p:4,i:5,opcion:"Mitigar",control:"A.8.2 Derechos de acceso privilegiado; A.5.18 Derechos de acceso",accion:"Usuario nuevo con GRANT SELECT,INSERT,UPDATE ON darsr_g13.* TO 'app'@'10.13.1.%' (mínimo privilegio); eliminar 'tienda'@'%'",pr:1,ir:5,nuevo:""},
+    {n:6,activo:"Base de datos",amenaza:"Acceso directo a la BD desde Internet",vuln:"BD con PII ubicada en la DMZ y puerto 3306 alcanzable",fuente:"Especificaciones: DMZ 200.100.0.0/29, BD 200.100.0.3 (VLAN 100)",
+     just:"P=4: los puertos 3306 expuestos son indexados por buscadores de servicios (Shodan, Censys) y reciben fuerza bruta automatizada. Fuente: CIS Controls v8, control 12 (gestión de la infraestructura de red). I=5: acceso directo a los datos personales.",
+     p:4,i:5,opcion:"Mitigar",control:"A.8.22 Segregación de redes; A.8.20 Seguridad de redes",accion:"BD en subred privada 10.13.2.0/24 sin IP pública; 3306 solo desde el SG del servidor web",pr:1,ir:5,nuevo:""},
+    {n:7,activo:"Servidor web / PII en tránsito",amenaza:"Intercepción (MITM) / sniffing",vuln:"Sin cifrado en tránsito (solo HTTP:80)",fuente:"Especificaciones de la tienda: protocolo HTTP puerto 80",
+     just:"P=3: requiere que el atacante esté en el camino de la comunicación (Wi-Fi pública, red del ISP); es una vulnerabilidad conocida, menos frecuente que los ataques automatizados. Fuente: OWASP Top 10:2021 A02 Cryptographic Failures. I=4: datos personales y de compra viajan en claro.",
+     p:3,i:4,opcion:"Mitigar",control:"A.8.24 Uso de criptografía",accion:"Habilitar HTTPS/TLS (certificado); redirigir 80→443",pr:1,ir:4,nuevo:""},
+    {n:8,activo:"Servidor web",amenaza:"Reconocimiento / fuga de información",vuln:"Mensajes de error de BD mostrados al usuario",fuente:"web/index.php:19; web/config.php:10",
+     just:"P=3: cualquier búsqueda con una comilla muestra el error SQL en pantalla. Fuente: CWE-209 (mensaje de error con información sensible). I=3: revela estructura de la base e IP interna y facilita otros ataques, pero no expone datos por sí solo.",
+     p:3,i:3,opcion:"Mitigar",control:"A.8.28 Codificación segura",accion:"Manejo genérico de errores + registro interno (sin exponer detalle)",pr:1,ir:3,nuevo:""},
+    {n:9,activo:"Todos los servidores y equipos",amenaza:"Acceso no autorizado / fuerza bruta",vuln:"Credenciales por defecto iguales (cisco/cisco) y SSH expuesto",fuente:"Especificaciones: «todos los servidores y equipos utilizan usuario cisco y contraseña cisco»",
+     just:"P=4: las credenciales por defecto están en listas públicas y son lo primero que prueban los bots de fuerza bruta SSH. Fuente: OWASP A07:2021 / CWE-1392 (credenciales por defecto). I=5: control total del router, switches y servidores.",
+     p:4,i:5,opcion:"Mitigar",control:"A.8.5 Autenticación segura; A.5.17 Información de autenticación; A.8.2 Derechos de acceso privilegiado",accion:"Claves únicas y robustas por equipo; llaves SSH; 22 solo desde IP de administración",pr:1,ir:5,nuevo:""},
+    {n:10,activo:"Infraestructura",amenaza:"Actividad maliciosa no detectada",vuln:"Ausencia de registro y monitoreo (logging/auditoría)",fuente:"No existe logging en la aplicación ni auditoría descrita en las especificaciones",
+     just:"P=3: sin registros, cualquier intrusión pasa inadvertida. Fuente: OWASP Top 10:2021 A09 Security Logging and Monitoring Failures. I=3: no causa el incidente, pero aumenta el tiempo de detección y su impacto.",
+     p:3,i:3,opcion:"Mitigar",control:"A.8.15 Registro (logging); A.8.16 Actividades de monitoreo",accion:"Logging de aplicación + CloudTrail en AWS; revisión periódica",pr:2,ir:3,nuevo:""},
+    {n:11,activo:"Cuenta AWS",amenaza:"Compromiso de la cuenta cloud / cobros indebidos",vuln:"Cuenta nueva sin MFA, sin usuario IAM y sin alerta de presupuesto",fuente:"Pauta punto 3 (aseguramiento de la cuenta)",
+     just:"P=3: las cuentas cloud sin MFA son objetivo frecuente de robo de credenciales. Fuente: CIS AWS Foundations Benchmark (MFA en root, no usar root en el día a día). I=5: control total de la infraestructura y cobros fuera de la capa gratuita.",
+     p:3,i:5,opcion:"Mitigar",control:"A.5.23 Seguridad de la información para el uso de servicios en la nube; A.5.15 Control de acceso",accion:"MFA en cuenta root, usuario IAM de administración y AWS Budgets con alerta",pr:1,ir:5,nuevo:""},
+    {n:12,activo:"Datos de la base de datos",amenaza:"Pérdida / corrupción durante la migración",vuln:"Migración sin respaldo verificado ni plan de rollback",fuente:"Pauta punto 3 (despliegue de BD desde darsr_tienda.sql)",
+     just:"P=3: los errores de restauración (charset, claves foráneas, versión del motor) son una falla conocida en migraciones. Fuente: AWS Well-Architected, pilar de fiabilidad (respaldo y recuperación). I=4: pérdida de pedidos y clientes.",
+     p:3,i:4,opcion:"Mitigar",control:"A.8.13 Respaldo de la información; A.5.29 Seguridad de la información durante una disrupción",accion:"Respaldo verificado del .sql antes de migrar; plan de rollback; validación post-migración",pr:1,ir:4,nuevo:""},
+    {n:13,activo:"Datos en reposo (volúmenes)",amenaza:"Divulgación de PII en reposo",vuln:"Volúmenes EBS sin cifrar (configuración por defecto)",fuente:"Pauta punto 3 (cifrado en reposo)",
+     just:"P=2: requiere acceso previo a la cuenta o a snapshots compartidos; poco frecuente. Fuente: CIS AWS Foundations Benchmark (cifrado de EBS por defecto). I=5: la PII completa quedaría legible.",
+     p:2,i:5,opcion:"Mitigar",control:"A.8.24 Uso de criptografía",accion:"Cifrado en reposo de volúmenes EBS y snapshots",pr:1,ir:5,nuevo:""},
+    {n:14,activo:"Datos personales (PII)",amenaza:"Sanción regulatoria / daño reputacional",vuln:"Tratamiento de PII sin medidas de seguridad adecuadas",fuente:"Ley 21.719 de Protección de Datos Personales",
+     just:"P=3: la Ley 21.719 entra en vigencia en diciembre de 2026 con una Agencia de Protección de Datos que fiscaliza. Fuente: Ley 21.719. I=4: multas y daño reputacional para la empresa.",
+     p:3,i:4,opcion:"Mitigar",control:"A.5.34 Privacidad y protección de la información de identificación personal (PII); A.5.31 Requisitos legales, estatutarios, reglamentarios y contractuales",accion:"Medidas técnicas y organizativas sobre PII; cifrado y control de acceso",pr:1,ir:4,nuevo:""},
+    {n:15,activo:"Servidor web",amenaza:"Datos inválidos / inyección por entrada no validada",vuln:"Falta de validación de entrada en checkout.php (sí hay codificación de salida con h())",fuente:"web/checkout.php:4-6",
+     just:"P=2: h() ya mitiga el XSS al mostrar los datos; queda el ingreso de datos basura o malformados (RUT, correo). Fuente: OWASP ASVS v4 V5 (validación de entrada). I=3: afecta la integridad de los datos de clientes.",
+     p:2,i:3,opcion:"Mitigar",control:"A.8.28 Codificación segura",accion:"Validación de entrada en checkout.php (formato RUT, correo, largo máximo)",pr:1,ir:3,nuevo:""},
+    {n:16,activo:"Servidor web / sesiones de clientes",amenaza:"Secuestro de sesión / CSRF",vuln:"Cookie de sesión sin flags Secure, HttpOnly ni SameSite; formulario de compra sin token CSRF",fuente:"web/config.php:13 (session_start() sin parámetros); web/checkout.php",
+     just:"P=3: vulnerabilidad conocida y explotable cuando el sitio no usa HTTPS (R-07). Fuente: OWASP Top 10:2021 A01 (CSRF) y OWASP Session Management Cheat Sheet. I=3: permite registrar pedidos a nombre de otro cliente o robar su sesión.",
+     p:3,i:3,opcion:"Mitigar",control:"A.8.28 Codificación segura; A.8.26 Requisitos de seguridad de las aplicaciones",accion:"session_set_cookie_params (secure, httponly, samesite=Strict) y token CSRF en el checkout",pr:1,ir:3,nuevo:""},
+    {n:17,activo:"Base de datos (productos/pedidos)",amenaza:"Pérdida de integridad de inventario",vuln:"El stock se descuenta sin verificar disponibilidad ni usar transacción (puede quedar negativo)",fuente:"web/checkout.php:14 (UPDATE productos SET stock = stock - $cant)",
+     just:"P=2: ocurre con compras simultáneas o cantidades altas; falla conocida pero poco frecuente. Fuente: CWE-362 (condición de carrera). I=3: pedidos sin stock real y descuadre del inventario.",
+     p:2,i:3,opcion:"Mitigar",control:"A.8.28 Codificación segura",accion:"Transacción con verificación de stock (UPDATE … WHERE stock >= cantidad)",pr:1,ir:2,nuevo:""}
   ],
   migracion:{
-    arquitectura:"VPC 10.4.0.0/16 con subred pública 10.4.1.0/24 (servidor web, EC2 con IP pública detrás de Security Group) y subred privada 10.4.2.0/24 (base de datos, EC2 sin IP pública). Internet Gateway asociado a la subred pública y tablas de enrutamiento: la pública enruta 0.0.0.0/0 al IGW; la privada solo tráfico interno de la VPC. La tienda se restaura desde el repositorio y la base desde darsr_tienda.sql como darsr_g4.",
+    arquitectura:"VPC 10.13.0.0/16 con subred pública 10.13.1.0/24 (servidor web, EC2 con IP pública detrás de Security Group) y subred privada 10.13.2.0/24 (base de datos, EC2 sin IP pública). Internet Gateway asociado a la subred pública y tablas de enrutamiento: la pública enruta 0.0.0.0/0 al IGW; la privada solo tráfico interno de la VPC. La tienda se despliega desde el repositorio y la base se restaura desde darsr_tienda.sql como darsr_g13.",
     responsabilidad:"Modelo de responsabilidad compartida de AWS. AWS es responsable de la seguridad DE la nube (hardware, virtualización, red física, disponibilidad de servicios). El grupo (cliente) es responsable de la seguridad EN la nube: configuración de la VPC y subredes, Security Groups, IAM y MFA, parches del sistema operativo de las EC2, cifrado de datos (EBS/TLS), gestión de credenciales de la aplicación y el endurecimiento de la tienda y la base de datos.",
     etapas:[
-      {etapa:"E1 · Aseguramiento de la cuenta AWS",desc:"MFA en cuenta root, usuario IAM de administración y AWS Budgets con alerta de presupuesto (capa gratuita).",estado:"Pendiente",evidencia:""},
-      {etapa:"E2 · Red (VPC y subredes)",desc:"VPC 10.4.0.0/16, subred pública 10.4.1.0/24, subred privada 10.4.2.0/24, Internet Gateway y tablas de enrutamiento.",estado:"Pendiente",evidencia:""},
-      {etapa:"E3 · Cómputo (EC2)",desc:"Instancia EC2 del servidor web (subred pública) y EC2 de la base de datos (subred privada), dentro de la capa gratuita.",estado:"Pendiente",evidencia:""},
-      {etapa:"E4 · Despliegue de tienda y BD",desc:"Desplegar la tienda desde el repositorio y restaurar la base desde darsr_tienda.sql como darsr_g4, dejando la tienda operativa y conectada.",estado:"Pendiente",evidencia:""},
-      {etapa:"E5 · Controles de seguridad",desc:"Security Groups de mínimo privilegio (web 80/443 desde Internet y 22 solo IP admin; BD 3306 solo desde SG web), BD sin IP pública, usuario de aplicación con privilegios mínimos, credenciales fuera del código, eliminación de respaldos expuestos, HTTPS, EBS cifrado y CloudTrail.",estado:"Pendiente",evidencia:""},
-      {etapa:"E6 · Verificación operativa",desc:"Validar la operatividad extremo a extremo (catálogo, carrito, registro de pedidos y conexión a la base de datos).",estado:"Pendiente",evidencia:""}
+      {etapa:"E1 · Aseguramiento de la cuenta AWS",desc:"MFA en cuenta root, usuario IAM de administración y AWS Budgets con alerta de presupuesto (capa gratuita).",estado:"Pendiente",evidencia:"",capturas:""},
+      {etapa:"E2 · Red (VPC y subredes)",desc:"VPC 10.13.0.0/16, subred pública 10.13.1.0/24, subred privada 10.13.2.0/24, Internet Gateway y tablas de enrutamiento.",estado:"Pendiente",evidencia:"",capturas:""},
+      {etapa:"E3 · Cómputo (EC2)",desc:"Instancia EC2 del servidor web (subred pública) y EC2 de la base de datos (subred privada), dentro de la capa gratuita.",estado:"Pendiente",evidencia:"",capturas:""},
+      {etapa:"E4 · Despliegue de tienda y BD",desc:"Desplegar la tienda desde el repositorio y restaurar la base desde darsr_tienda.sql como darsr_g13, dejando la tienda operativa y conectada.",estado:"Pendiente",evidencia:"",capturas:""},
+      {etapa:"E5 · Controles de seguridad",desc:"Security Groups de mínimo privilegio (web 80/443 desde Internet y 22 solo IP admin; BD 3306 solo desde SG web), BD sin IP pública, usuario de aplicación con privilegios mínimos, credenciales fuera del código, eliminación de respaldos expuestos, HTTPS, EBS cifrado, login en el panel admin y CloudTrail.",estado:"Pendiente",evidencia:"",capturas:""},
+      {etapa:"E6 · Verificación operativa",desc:"Validar la operatividad extremo a extremo (catálogo, carrito, registro de pedidos y conexión a la base de datos).",estado:"Pendiente",evidencia:"",capturas:""}
     ]
   },
   verificacion:[
-    {prueba:"Escaneo de puertos (nmap) al servidor web",resultado:"Solo 80/443 abiertos; 22 filtrado salvo IP de administración",riesgo:"R-G4-07 / R-G4-09"},
-    {prueba:"Intento de inyección SQL en el buscador",resultado:"Sin resultado anómalo (prepared statements)",riesgo:"R-G4-01"},
-    {prueba:"Acceso a /admin.php sin sesión",resultado:"Redirige al login; acceso denegado",riesgo:"R-G4-02"},
-    {prueba:"Acceso a /backup/config.php.bak",resultado:"404 / acceso denegado (respaldo eliminado del sitio)",riesgo:"R-G4-03"},
-    {prueba:"Conexión a 3306 desde Internet",resultado:"Rechazada (BD en subred privada, SG restringido)",riesgo:"R-G4-06"},
-    {prueba:"Verificación de HTTPS/TLS y certificado",resultado:"Tráfico cifrado; 80 redirige a 443",riesgo:"R-G4-07"},
-    {prueba:"Verificación de cifrado de volúmenes EBS",resultado:"Volúmenes y snapshots cifrados",riesgo:"R-G4-13"}
+    {prueba:"Operatividad extremo a extremo de la tienda",metodo:"Navegar catálogo → agregar al carrito → finalizar compra; consultar el pedido nuevo en la tabla pedidos de darsr_g13",esperado:"Catálogo visible, pedido registrado y presente en la BD",resultado:"",estado:"Pendiente",riesgo:"R-G13-12",capturas:""},
+    {prueba:"Escaneo de puertos al servidor web desde Internet",metodo:"nmap -Pn -p- <IP pública web>",esperado:"Solo 80 y 443 abiertos; 22 filtrado salvo desde la IP de administración",resultado:"",estado:"Pendiente",riesgo:"R-G13-09 / R-G13-07",capturas:""},
+    {prueba:"Alcance de la base de datos desde Internet",metodo:"nmap -Pn -p 3306,22 <IP BD> desde fuera de la VPC; revisar que la EC2 de BD no tenga IP pública",esperado:"Sin IP pública; 3306 inalcanzable desde Internet",resultado:"",estado:"Pendiente",riesgo:"R-G13-06",capturas:""},
+    {prueba:"Inyección SQL en el buscador",metodo:"Buscar  ' OR '1'='1  y ejecutar sqlmap -u \"https://<sitio>/index.php?q=a\"",esperado:"Sin resultados anómalos; sqlmap no encuentra parámetros inyectables",resultado:"",estado:"Pendiente",riesgo:"R-G13-01",capturas:""},
+    {prueba:"Acceso al panel de administración sin sesión",metodo:"curl -I https://<sitio>/admin.php",esperado:"Redirección al login (302) o 401/403; sin datos de clientes",resultado:"",estado:"Pendiente",riesgo:"R-G13-02 / R-G13-14",capturas:""},
+    {prueba:"Respaldo expuesto en el sitio",metodo:"curl -I https://<sitio>/backup/config.php.bak",esperado:"404 (respaldo eliminado)",resultado:"",estado:"Pendiente",riesgo:"R-G13-03",capturas:""},
+    {prueba:"Credenciales fuera del código publicado",metodo:"grep -rn \"DB_PASS\" en el repositorio y en /var/www/html; gitleaks detect",esperado:"Sin contraseñas en el código; se leen desde variables de entorno o archivo fuera del webroot",resultado:"",estado:"Pendiente",riesgo:"R-G13-04",capturas:""},
+    {prueba:"Privilegios del usuario de aplicación",metodo:"SHOW GRANTS FOR 'app'@'10.13.1.%'; SELECT user,host FROM mysql.user;",esperado:"Solo SELECT/INSERT/UPDATE sobre darsr_g13.*; no existe 'tienda'@'%'",resultado:"",estado:"Pendiente",riesgo:"R-G13-05",capturas:""},
+    {prueba:"Mensajes de error",metodo:"Buscar un texto con comilla simple y detener la BD por un momento",esperado:"Mensaje genérico, sin detalle SQL ni IP interna",resultado:"",estado:"Pendiente",riesgo:"R-G13-08",capturas:""},
+    {prueba:"Cifrado en tránsito (HTTPS)",metodo:"curl -I http://<sitio> y openssl s_client -connect <sitio>:443",esperado:"80 redirige a 443; certificado válido; TLS 1.2 o superior",resultado:"",estado:"Pendiente",riesgo:"R-G13-07 / R-G13-14",capturas:""},
+    {prueba:"Cifrado en reposo (EBS)",metodo:"aws ec2 describe-volumes --query \"Volumes[].Encrypted\"",esperado:"Todos los volúmenes con Encrypted = true",resultado:"",estado:"Pendiente",riesgo:"R-G13-13 / R-G13-14",capturas:""},
+    {prueba:"Registro de actividad (CloudTrail)",metodo:"aws cloudtrail describe-trails y get-trail-status",esperado:"Trail activo registrando eventos de la cuenta",resultado:"",estado:"Pendiente",riesgo:"R-G13-10",capturas:""},
+    {prueba:"Aseguramiento de la cuenta AWS",metodo:"Consola IAM (MFA root, usuario IAM) y AWS Budgets",esperado:"MFA activo en root, usuario IAM de administración y presupuesto con alerta",resultado:"",estado:"Pendiente",riesgo:"R-G13-11",capturas:""},
+    {prueba:"Cookies de sesión y CSRF",metodo:"Revisar Set-Cookie (curl -I) y enviar el checkout sin token",esperado:"Cookie con Secure, HttpOnly y SameSite; pedido rechazado sin token",resultado:"",estado:"Pendiente",riesgo:"R-G13-16",capturas:""},
+    {prueba:"Validación de entrada y stock",metodo:"Enviar checkout con RUT/correo inválidos y con cantidad mayor al stock",esperado:"Datos rechazados; el stock no queda negativo",resultado:"",estado:"Pendiente",riesgo:"R-G13-15 / R-G13-17",capturas:""}
   ],
   politica:{
-    general:"Objetivo: proteger la confidencialidad, integridad y disponibilidad de la información de TecnoNorte. Alcance: toda la infraestructura on premise y on cloud bajo el SGSI. Roles y responsabilidades: dirección (aprobación), encargado de seguridad (gestión del SGSI), administradores (operación de controles), desarrollo (codificación segura), usuarios (cumplimiento). Marco normativo: ISO/IEC 27001:2022, ISO/IEC 27002:2022, NIST CSF 2.0, Ley 21.663 y Ley 21.719. Lineamientos: control de acceso, mínimo privilegio, cifrado, gestión de credenciales, respaldo y monitoreo. Sanciones: según reglamento interno y normativa legal vigente. Ciclo de revisión: revisión anual o ante cambios significativos.",
-    onpremise:"Política específica on premise: endurecimiento de servidores y equipos de red, credenciales únicas y robustas (fin de cisco/cisco), control de acceso en la aplicación, segregación de redes por VLAN, eliminación de respaldos y errores expuestos, y logging local. Mitiga: R-G4-01, R-G4-02, R-G4-03, R-G4-04, R-G4-05, R-G4-06, R-G4-08, R-G4-09, R-G4-10.",
-    oncloud:"Política específica on cloud (AWS): cuenta asegurada (MFA root, IAM, Budgets), mínimo privilegio en Security Groups e IAM, BD en subred privada, cifrado en tránsito (HTTPS/TLS) y en reposo (EBS), gestión de secretos fuera del código, monitoreo con CloudTrail y resguardo de datos personales. Mitiga: R-G4-07, R-G4-11, R-G4-12, R-G4-13, R-G4-14."
+    estructura:[
+      {elemento:"Objetivo",contenido:"Proteger la confidencialidad, integridad y disponibilidad de la información de TecnoNorte, en especial los datos personales de sus clientes, durante la operación on premise, la migración y la operación en AWS."},
+      {elemento:"Alcance",contenido:"Toda la infraestructura on premise (router, switches, servidor web, base de datos, servidor de archivos y estaciones) y on cloud (cuenta AWS, VPC, EC2, volúmenes) incluida en el SGSI, y todas las personas que la administran o usan."},
+      {elemento:"Roles y responsabilidades",contenido:"Dirección: aprueba la política y asigna recursos. Encargado de seguridad: gestiona el SGSI, la matriz de riesgos y los incidentes. Administradores de red y sistemas: operan los controles técnicos. Desarrollo: aplica codificación segura. Encargado de datos personales: vela por el cumplimiento de la Ley 21.719. Usuarios: cumplen la política y reportan incidentes."},
+      {elemento:"Marco normativo",contenido:"ISO/IEC 27001:2022 (SGSI y Anexo A), ISO/IEC 27002:2022 (guía de implementación de controles), NIST CSF 2.0 (funciones Gobernar, Identificar, Proteger, Detectar, Responder y Recuperar), Ley 21.663 Marco de Ciberseguridad y Ley 21.719 de Protección de Datos Personales."},
+      {elemento:"Lineamientos",contenido:"1) Control de acceso y mínimo privilegio (ISO A.5.15, A.8.2; NIST PR.AA). 2) Autenticación robusta y gestión de secretos fuera del código (A.5.17, A.8.5; PR.AA). 3) Segregación de redes y exposición mínima de servicios (A.8.20, A.8.22; PR.IR). 4) Cifrado en tránsito y en reposo (A.8.24; PR.DS). 5) Desarrollo y configuración seguros (A.8.9, A.8.28; PR.PS). 6) Registro y monitoreo (A.8.15, A.8.16; DE.CM). 7) Respaldo y continuidad (A.8.13, A.5.29; RC.RP). 8) Protección de datos personales (A.5.34; Ley 21.719). 9) Gestión y reporte de incidentes (A.5.24–A.5.26; RS.MA; Ley 21.663)."},
+      {elemento:"Sanciones",contenido:"El incumplimiento se sanciona según el reglamento interno de orden, higiene y seguridad (A.6.4 Proceso disciplinario), sin perjuicio de las responsabilidades legales que establecen la Ley 21.719 y la Ley 21.663."},
+      {elemento:"Ciclo de revisión",contenido:"Revisión anual por la dirección, o antes ante cambios significativos (por ejemplo, una nueva migración), incidentes graves o cambios normativos; la matriz de riesgos se actualiza en cada revisión (ISO 27001 cláusulas 9.3 y 10)."}
+    ],
+    onpremise:"Política específica on premise: endurecimiento de servidores y equipos de red; credenciales únicas y robustas por equipo (fin de cisco/cisco) y SSH solo desde la red de administración; base de datos fuera de la DMZ y segregación por VLAN; control de acceso al panel de administración; codificación segura (consultas parametrizadas, validación de entrada, manejo genérico de errores, sesiones seguras); eliminación de respaldos publicados y secretos fuera del código; registro local de eventos. Mitiga: R-G13-01, R-G13-02, R-G13-03, R-G13-04, R-G13-05, R-G13-06, R-G13-08, R-G13-09, R-G13-10, R-G13-15, R-G13-16, R-G13-17.",
+    oncloud:"Política específica on cloud (AWS): cuenta asegurada (MFA en root, usuario IAM, AWS Budgets); Security Groups e IAM de mínimo privilegio; base de datos en subred privada sin IP pública; cifrado en tránsito (HTTPS/TLS) y en reposo (EBS); secretos fuera del código; respaldo verificado y plan de rollback antes de migrar; CloudTrail activo; protección de datos personales según la Ley 21.719. Mitiga: R-G13-04, R-G13-05, R-G13-06, R-G13-07, R-G13-10, R-G13-11, R-G13-12, R-G13-13, R-G13-14."
   }
   };
 }
 
 /* ============================ ESTADO ============================ */
+function normalizar(d){
+  const def=datosPorDefecto();
+  for(const k of Object.keys(def)) if(d[k]===undefined) d[k]=def[k];
+  for(const k of ['zonas','equipos','tienda','bd']) if(!d.especificaciones[k]) d.especificaciones[k]=def.especificaciones[k];
+  d.riesgos.forEach(r=>{ if(r.just===undefined) r.just=""; if(r.nuevo===undefined) r.nuevo=""; });
+  d.migracion.etapas.forEach(e=>{ if(e.capturas===undefined) e.capturas=""; });
+  d.verificacion.forEach(v=>{ for(const k of ['metodo','esperado','resultado','capturas']) if(v[k]===undefined) v[k]=""; if(!v.estado) v.estado="Pendiente"; });
+  if(!d.politica.estructura){
+    d.politica.estructura=def.politica.estructura.map(x=>({elemento:x.elemento,contenido:""}));
+    if(d.politica.general) d.politica.estructura[0].contenido=d.politica.general;
+  }
+  return d;
+}
 let D = cargar();
-function cargar(){ try{ const s=localStorage.getItem(LS_KEY); if(s) return JSON.parse(s);}catch(e){} return datosPorDefecto(); }
+function cargar(){ try{ const s=localStorage.getItem(LS_KEY); if(s) return normalizar(JSON.parse(s));}catch(e){} return datosPorDefecto(); }
 function guardar(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(D)); }catch(e){} }
 function cargarCaso(){ if(confirm('Esto reemplazará los datos actuales con el caso TecnoNorte precargado. ¿Continuar?')){ D=datosPorDefecto(); guardar(); render(); toast('Caso TecnoNorte cargado'); } }
 
 /* ============================ CÁLCULOS ============================ */
 function nivel(r){ if(r<=5)return"Bajo"; if(r<=9)return"Medio"; if(r<=16)return"Alto"; return"Crítico"; }
 function clsNivel(n){ return 'n-'+n.toLowerCase().replace('í','i'); }
+function clsEstado(e){ return 'e-'+String(e||'pendiente').toLowerCase().replace(/\s+/g,'-'); }
 function ridFull(rk){ return 'R-G'+D.grupo+'-'+String(rk.n).padStart(2,'0'); }
-function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function sobreCriterio(r){ return r>9; }
+const Rinh=r=>r.p*r.i, Rres=r=>r.pr*r.ir;
+/* Priorización automática: mayor R, luego mayor impacto, luego mayor probabilidad */
+function priorizados(){ return D.riesgos.slice().sort((a,b)=>(Rinh(b)-Rinh(a))||(b.i-a.i)||(b.p-a.p)||(a.n-b.n)); }
+/* Números de riesgo citados en un texto (acepta R-G13-07, R-G4-07, etc.) */
+function numsEn(txt){ const s=new Set(); String(txt||'').replace(/R-G\d+-0*(\d+)/g,(m,n)=>{s.add(+n);return m;}); return s; }
+/* Estado de verificación de un riesgo según las pruebas que lo citan */
+function estadoVerif(r){
+  const pr=D.verificacion.filter(v=>numsEn(v.riesgo).has(r.n));
+  if(!pr.length) return {txt:"Sin prueba",cls:"e-pendiente",n:0};
+  if(pr.some(v=>v.estado==="Fallida")) return {txt:"Falla",cls:"e-fallida",n:pr.length};
+  if(pr.every(v=>v.estado==="Aprobada")) return {txt:"Verificado",cls:"e-aprobada",n:pr.length};
+  return {txt:"Pendiente",cls:"e-pendiente",n:pr.length};
+}
+function requiereNuevo(r){ return sobreCriterio(Rres(r)) || estadoVerif(r).txt==="Falla"; }
+function codigosControl(txt){ return (String(txt||'').match(/A\.\d+\.\d+/g)||[]); }
+function controlesDistintos(){ const s=new Set(); D.riesgos.forEach(r=>codigosControl(r.control).forEach(c=>s.add(c))); return s; }
+function controlesVerificados(){ const s=new Set(); D.riesgos.filter(r=>estadoVerif(r).txt==="Verificado").forEach(r=>codigosControl(r.control).forEach(c=>s.add(c))); return s; }
+function sinJustificar(){ return D.riesgos.filter(r=>!String(r.just||'').trim()); }
+function riesgosSinPolitica(){ const s=new Set([...numsEn(D.politica.onpremise),...numsEn(D.politica.oncloud)]); return D.riesgos.filter(r=>!s.has(r.n)); }
+function capturasHTML(txt){ const urls=String(txt||'').split(/\s*\n\s*/).map(x=>x.trim()).filter(Boolean);
+  if(!urls.length) return ''; return `<div class="caps">${urls.map(u=>/\.(png|jpe?g|gif|webp)$/i.test(u)?`<a href="${esc(u)}" target="_blank"><img src="${esc(u)}" alt="${esc(u)}"></a>`:`<a href="${esc(u)}" target="_blank">${esc(u)}</a>`).join('')}</div>`; }
 
 /* ============================ NAV ============================ */
 const TABS=[
-  ["resumen","① Resumen"],["alcance","② Alcance"],["inventario","③ Inventario"],
-  ["identificacion","④ Identificación"],["matriz","⑤ Matriz"],["tratamiento","⑥ Tratamiento"],
-  ["migracion","⑦ Migración"],["verificacion","⑧ Verificación"],["politica","⑨ Política"],["documento","⑩ Documento"]
+  ["resumen","① Resumen"],["alcance","② Alcance"],["especificaciones","③ Especificaciones"],["inventario","④ Inventario"],
+  ["identificacion","⑤ Identificación"],["matriz","⑥ Matriz"],["tratamiento","⑦ Tratamiento"],
+  ["migracion","⑧ Migración"],["verificacion","⑨ Verificación"],["politica","⑩ Política"],["documento","⑪ Documento"]
 ];
 let actual='resumen';
 function initTabs(){
-  const nav=document.getElementById('tabs');
-  nav.innerHTML=TABS.map(([k,l])=>`<button data-k="${k}" onclick="irA('${k}')">${l}</button>`).join('');
+  document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button data-k="${k}" onclick="irA('${k}')">${l}</button>`).join('');
+  document.getElementById('main').innerHTML=TABS.map(([k])=>`<section id="tab-${k}" class="tab-sec" hidden></section>`).join('');
 }
 function irA(k){ actual=k; TABS.forEach(([t])=>{document.getElementById('tab-'+t).hidden=(t!==k);});
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.k===k));
@@ -270,20 +479,46 @@ function irA(k){ actual=k; TABS.forEach(([t])=>{document.getElementById('tab-'+t
 
 /* ============================ RENDER ============================ */
 function render(){ guardar();
-  ({resumen:rResumen,alcance:rAlcance,inventario:rInventario,identificacion:rIdentificacion,
+  ({resumen:rResumen,alcance:rAlcance,especificaciones:rEspecificaciones,inventario:rInventario,identificacion:rIdentificacion,
     matriz:rMatriz,tratamiento:rTratamiento,migracion:rMigracion,verificacion:rVerificacion,
     politica:rPolitica,documento:rDocumento}[actual])();
 }
+function heatHTML(fp,fi,titulo){
+  let h=`<div>${titulo?`<h4>${titulo}</h4>`:''}<table class="heat"><tbody>`;
+  for(let i=5;i>=1;i--){ h+=`<tr><td class="axis">I=${i}</td>`;
+    for(let p=1;p<=5;p++){ const R=p*i;
+      const ids=D.riesgos.filter(r=>fp(r)===p&&fi(r)===i).map(r=>String(r.n).padStart(2,'0')).join(' ');
+      h+=`<td class="${clsNivel(nivel(R))}">${R}${ids?`<span class="ids">${ids}</span>`:''}</td>`;
+    } h+='</tr>'; }
+  return h+'<tr><td class="axis"></td>'+[1,2,3,4,5].map(p=>`<td class="axis">P=${p}</td>`).join('')+'</tr></tbody></table></div>';
+}
+const heatInh=t=>heatHTML(r=>r.p,r=>r.i,t), heatRes=t=>heatHTML(r=>r.pr,r=>r.ir,t);
+
+/* Tabla editable genérica (especificaciones) */
+function arrRuta(ruta){ return ruta.split('.').reduce((o,k)=>o[k],D); }
+function tablaEditable(ruta,cols,anchos){
+  const filas=arrRuta(ruta).map((x,ix)=>`<tr>${cols.map(([k],ci)=>`<td${anchos&&anchos[ci]?` style="width:${anchos[ci]}"`:''}><input value="${esc(x[k])}" oninput="arrRuta('${ruta}')[${ix}]['${k}']=this.value" onchange="guardar()"></td>`).join('')}
+    <td class="cell-del"><button class="danger mini" onclick="delRuta('${ruta}',${ix})">✕</button></td></tr>`).join('');
+  return `<div class="scroll"><table><thead><tr>${cols.map(([,l])=>`<th>${l}</th>`).join('')}<th></th></tr></thead><tbody>${filas}</tbody></table></div>
+    <div class="addbar"><button class="sec mini" onclick="addRuta('${ruta}','${cols.map(c=>c[0]).join(',')}')">＋ Agregar fila</button></div>`;
+}
+function delRuta(ruta,ix){ if(confirm('¿Eliminar fila?')){ arrRuta(ruta).splice(ix,1); render(); } }
+function addRuta(ruta,ks){ const o={}; ks.split(',').forEach(k=>o[k]=""); arrRuta(ruta).push(o); render(); }
+const COLS_ZONAS=[["zona","Zona"],["segmento","Segmento"],["vlan","VLAN"],["proposito","Propósito"]];
+const COLS_EQUIPOS=[["equipo","Equipo"],["interfaz","Interfaz"],["ip","Dirección IP"],["servicios","Sistema / Servicios"],["obs","Falencia detectada"]];
+const COLS_COMP=[["componente","Componente"],["descripcion","Descripción"],["obs","Falencia detectada"]];
 
 /* ---- ① Resumen ---- */
 function rResumen(){
   const rs=D.riesgos, porNivel={Bajo:0,Medio:0,Alto:0,Crítico:0};
-  rs.forEach(r=>porNivel[nivel(r.p*r.i)]++);
-  const controles=rs.filter(r=>r.control&&r.control.trim()).length;
+  rs.forEach(r=>porNivel[nivel(Rinh(r))]++);
   const etapas=D.migracion.etapas, hechas=etapas.filter(e=>/completad|hecho|finaliz/i.test(e.estado)).length;
   const avance=etapas.length?Math.round(hechas/etapas.length*100):0;
-  const sobreInh=rs.filter(r=>sobreCriterio(r.p*r.i)).length;
-  const sobreRes=rs.filter(r=>sobreCriterio(r.pr*r.ir)).length;
+  const sobreInh=rs.filter(r=>sobreCriterio(Rinh(r))).length;
+  const sobreRes=rs.filter(r=>sobreCriterio(Rres(r))).length;
+  const verif=rs.filter(r=>estadoVerif(r).txt==="Verificado").length;
+  const pruebasOk=D.verificacion.filter(v=>v.estado==="Aprobada").length;
+  const sj=sinJustificar(), sp=riesgosSinPolitica();
   document.getElementById('tab-resumen').innerHTML=`
     <div class="panel">
       <h2 class="titulo">Panel de resumen del proyecto</h2>
@@ -295,18 +530,22 @@ function rResumen(){
         <div class="kpi"><div class="n" style="color:var(--naranjo)">${porNivel.Alto}</div><div class="l">Altos</div></div>
         <div class="kpi"><div class="n" style="color:var(--amarillo)">${porNivel.Medio}</div><div class="l">Medios</div></div>
         <div class="kpi"><div class="n" style="color:var(--verde)">${porNivel.Bajo}</div><div class="l">Bajos</div></div>
-        <div class="kpi"><div class="n">${controles}</div><div class="l">Controles aplicados</div></div>
+        <div class="kpi"><div class="n">${controlesDistintos().size}</div><div class="l">Controles Anexo A definidos</div></div>
+        <div class="kpi"><div class="n">${controlesVerificados().size}</div><div class="l">Controles aplicados y verificados</div></div>
         <div class="kpi"><div class="n">${avance}%</div><div class="l">Avance migración</div></div>
+        <div class="kpi"><div class="n">${pruebasOk}/${D.verificacion.length}</div><div class="l">Pruebas aprobadas</div></div>
       </div>
-      <div class="grid r2" style="margin-top:14px">
+      <div class="grid r3" style="margin-top:14px">
         <div class="kpi"><div class="l">Riesgos sobre el criterio (inherente)</div>
-          <div class="n" style="color:var(--rojoR)">${sobreInh}</div>
-          <div class="muted">de ${rs.length} riesgos (R &gt; 9)</div></div>
+          <div class="n" style="color:var(--rojoR)">${sobreInh}</div><div class="muted">de ${rs.length} riesgos (R &gt; 9)</div></div>
         <div class="kpi"><div class="l">Riesgos sobre el criterio (residual)</div>
-          <div class="n" style="color:${sobreRes?'var(--naranjo)':'var(--verde)'}">${sobreRes}</div>
-          <div class="muted">tras el tratamiento (objetivo: 0)</div></div>
+          <div class="n" style="color:${sobreRes?'var(--naranjo)':'var(--verde)'}">${sobreRes}</div><div class="muted">tras el tratamiento (objetivo: 0)</div></div>
+        <div class="kpi"><div class="l">Riesgos con residual verificado</div>
+          <div class="n" style="color:${verif===rs.length?'var(--verde)':'var(--naranjo)'}">${verif}</div><div class="muted">de ${rs.length} (todas sus pruebas aprobadas)</div></div>
       </div>
-      <div style="margin-top:14px"><div class="l muted">Avance de la migración</div><progress value="${avance}" max="100"></progress></div>
+      <div style="margin-top:14px"><div class="l muted">Avance de la migración (${hechas} de ${etapas.length} etapas completadas)</div><progress value="${avance}" max="100"></progress></div>
+      ${sj.length?`<div class="aviso">⚠ Riesgos sin justificación de P e I con fuente de datos (módulo Matriz): ${sj.map(ridFull).join(', ')}.</div>`:''}
+      ${sp.length?`<div class="aviso">⚠ Riesgos no referenciados por ninguna política específica: ${sp.map(ridFull).join(', ')}.</div>`:''}
     </div>`;
 }
 
@@ -331,11 +570,24 @@ function rAlcance(){
     </div>`;
 }
 
-/* ---- ③ Inventario ---- */
+/* ---- ③ Especificaciones ---- */
+function rEspecificaciones(){
+  document.getElementById('tab-especificaciones').innerHTML=`
+    <div class="panel">
+      <h2 class="titulo">Especificaciones técnicas del caso (situación actual on premise)</h2>
+      <p class="muted">Datos de la topología, la tienda web y la base de datos de TecnoNorte, con la falencia detectada en cada componente y el riesgo que la registra.</p>
+      <h3>Zonas de red</h3>${tablaEditable('especificaciones.zonas',COLS_ZONAS)}
+      <h3 style="margin-top:18px">Equipos, direccionamiento y servicios</h3>${tablaEditable('especificaciones.equipos',COLS_EQUIPOS)}
+      <h3 style="margin-top:18px">Tienda web TecnoNorte</h3>${tablaEditable('especificaciones.tienda',COLS_COMP,['140px'])}
+      <h3 style="margin-top:18px">Base de datos</h3>${tablaEditable('especificaciones.bd',COLS_COMP,['160px'])}
+    </div>`;
+}
+
+/* ---- ④ Inventario ---- */
 function rInventario(){
   const cols=[["activo","Activo"],["tipo","Tipo"],["zona","Zona (VLAN)"],["ip","IP"],["servicio","Servicio"],["clasif","Clasificación"],["resp","Responsable"]];
   const filas=D.inventario.map((a,ix)=>`<tr>
-    <td><strong>${esc(a.id)}</strong></td>
+    <td class="id"><strong>${esc(a.id)}</strong></td>
     ${cols.map(([k])=>`<td><input value="${esc(a[k])}" oninput="D.inventario[${ix}].${k}=this.value" onchange="guardar()"></td>`).join('')}
     <td class="cell-del"><button class="danger mini" onclick="delInv(${ix})">✕</button></td></tr>`).join('');
   document.getElementById('tab-inventario').innerHTML=`
@@ -346,13 +598,13 @@ function rInventario(){
       <div class="addbar"><button onclick="addInv()">＋ Agregar activo</button></div>
     </div>`;
 }
-function addInv(){ const nid='A-'+String(D.inventario.length+1).padStart(2,'0'); D.inventario.push({id:nid,activo:"",tipo:"",zona:"",ip:"",servicio:"",clasif:"",resp:""}); render(); }
+function addInv(){ const mx=D.inventario.reduce((m,a)=>Math.max(m,+String(a.id).replace(/\D/g,'')||0),0); D.inventario.push({id:'A-'+String(mx+1).padStart(2,'0'),activo:"",tipo:"",zona:"",ip:"",servicio:"",clasif:"",resp:""}); render(); }
 function delInv(ix){ if(confirm('¿Eliminar activo?')){ D.inventario.splice(ix,1); render(); } }
 
-/* ---- ④ Identificación ---- */
+/* ---- ⑤ Identificación ---- */
 function rIdentificacion(){
   const filas=D.riesgos.map((r,ix)=>`<tr>
-    <td><strong>${ridFull(r)}</strong></td>
+    <td class="id"><strong>${ridFull(r)}</strong></td>
     <td><input value="${esc(r.activo)}" oninput="D.riesgos[${ix}].activo=this.value" onchange="guardar()"></td>
     <td><input value="${esc(r.amenaza)}" oninput="D.riesgos[${ix}].amenaza=this.value" onchange="guardar()"></td>
     <td><textarea oninput="D.riesgos[${ix}].vuln=this.value" onchange="guardar()" style="min-height:48px">${esc(r.vuln)}</textarea></td>
@@ -361,40 +613,33 @@ function rIdentificacion(){
   document.getElementById('tab-identificacion').innerHTML=`
     <div class="panel">
       <h2 class="titulo">Identificación: amenazas, vulnerabilidades y evidencia</h2>
-      <p class="muted">Falencias de la arquitectura, la tienda y la base de datos, respaldadas con evidencia (código fuente, script y especificaciones).</p>
-      <div class="scroll"><table><thead><tr><th>ID</th><th>Activo</th><th>Amenaza</th><th>Vulnerabilidad</th><th>Evidencia / Fuente</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>
+      <p class="muted">Falencias de la arquitectura, la tienda y la base de datos, respaldadas con evidencia (archivo y línea del código fuente, script SQL o especificación).</p>
+      <div class="scroll"><table><thead><tr><th>ID</th><th>Activo</th><th>Amenaza</th><th>Vulnerabilidad</th><th>Evidencia</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>
       <div class="addbar"><button onclick="addRiesgo()">＋ Agregar riesgo</button></div>
     </div>`;
 }
-function addRiesgo(){ const mx=D.riesgos.reduce((m,r)=>Math.max(m,r.n),0); D.riesgos.push({n:mx+1,activo:"",amenaza:"",vuln:"",fuente:"",p:1,i:1,opcion:"Mitigar",control:"",accion:"",pr:1,ir:1}); render(); }
+function addRiesgo(){ const mx=D.riesgos.reduce((m,r)=>Math.max(m,r.n),0); D.riesgos.push({n:mx+1,activo:"",amenaza:"",vuln:"",fuente:"",just:"",p:1,i:1,opcion:"Mitigar",control:"",accion:"",pr:1,ir:1,nuevo:""}); render(); }
 function delRiesgo(ix){ if(confirm('¿Eliminar riesgo?')){ D.riesgos.splice(ix,1); render(); } }
 
-/* ---- ⑤ Matriz ---- */
+/* ---- ⑥ Matriz ---- */
 function selPI(ix,campo,val){
-  const esc_=ESCALA_P; const escA=(campo==='p')?ESCALA_P:ESCALA_I;
+  const escA=(campo==='p'||campo==='pr')?ESCALA_P:ESCALA_I;
   let o='';for(let v=1;v<=5;v++){o+=`<option value="${v}" ${v==val?'selected':''} title="${esc(escA[v])}">${v}</option>`;}
   return `<select onchange="D.riesgos[${ix}].${campo}=+this.value; render()">${o}</select>`;
 }
 function rMatriz(){
-  const rs=D.riesgos.slice().sort((a,b)=>(b.p*b.i)-(a.p*a.i));
-  const filas=rs.map(r=>{const R=r.p*r.i,nv=nivel(R),ix=D.riesgos.indexOf(r);
+  const filas=priorizados().map((r,k)=>{const R=Rinh(r),nv=nivel(R),ix=D.riesgos.indexOf(r),falta=!String(r.just||'').trim();
     return `<tr>
-      <td><strong>${ridFull(r)}</strong></td>
-      <td>${esc(r.activo)}<div class="muted">${esc(r.amenaza)}</div></td>
-      <td style="width:70px">${selPI(ix,'p',r.p)}</td>
-      <td style="width:70px">${selPI(ix,'i',r.i)}</td>
+      <td style="text-align:center;font-weight:800">${k+1}</td>
+      <td class="id"><strong>${ridFull(r)}</strong></td>
+      <td style="min-width:150px">${esc(r.activo)}<div class="muted">${esc(r.amenaza)}</div></td>
+      <td style="width:62px">${selPI(ix,'p',r.p)}</td>
+      <td style="width:62px">${selPI(ix,'i',r.i)}</td>
       <td style="text-align:center;font-weight:800">${R}</td>
-      <td><span class="badge ${clsNivel(nv)}">${nv}</span></td>
+      <td><span class="badge ${clsNivel(nv)}">${nv}</span><div class="muted" style="font-size:11px;margin-top:3px">${ACCION[nv]}</div></td>
+      <td style="min-width:300px"><textarea class="${falta?'falta':''}" placeholder="Obligatorio: por qué P y por qué I, con su fuente de datos" oninput="D.riesgos[${ix}].just=this.value" onchange="render()" style="min-height:60px">${esc(r.just)}</textarea></td>
     </tr>`;}).join('');
-  // heatmap
-  let heat='<table class="heat"><tbody>';
-  for(let i=5;i>=1;i--){ heat+=`<tr><td class="axis">I=${i}</td>`;
-    for(let p=1;p<=5;p++){ const R=p*i,nv=nivel(R);
-      const ids=D.riesgos.filter(r=>r.p===p&&r.i===i).map(ridFull).map(x=>x.replace('R-G'+D.grupo+'-','')).join(' ');
-      heat+=`<td class="${clsNivel(nv)}">${R}${ids?`<span class="ids">${ids}</span>`:''}</td>`;
-    } heat+='</tr>';
-  }
-  heat+='<tr><td class="axis"></td>'+[1,2,3,4,5].map(p=>`<td class="axis">P=${p}</td>`).join('')+'</tr></tbody></table>';
+  const sj=sinJustificar();
   document.getElementById('tab-matriz').innerHTML=`
     <div class="panel">
       <h2 class="titulo">Matriz de riesgos inherentes — R = P × I</h2>
@@ -402,135 +647,164 @@ function rMatriz(){
         <div class="scroll"><table><thead><tr><th>Nivel</th><th>Probabilidad (P)</th><th>Impacto (I)</th></tr></thead><tbody>
         ${[1,2,3,4,5].map(v=>`<tr><td><strong>${v}</strong></td><td>${esc(ESCALA_P[v])}</td><td>${esc(ESCALA_I[v])}</td></tr>`).join('')}
         </tbody></table></div>
-        <p class="muted" style="margin-top:8px">Clasificación: Bajo 1–5 · Medio 6–9 · Alto 10–16 · Crítico 17–25. Criterio de aceptación: ≤ 9.</p>
+        <p class="muted" style="margin-top:8px">Clasificación: Bajo 1–5 (Monitorear) · Medio 6–9 (Mejorar controles) · Alto 10–16 (Intervenir pronto) · Crítico 17–25 (Intervenir ya). Criterio de aceptación: ≤ 9.</p>
       </details>
-      <div class="scroll"><table><thead><tr><th>ID</th><th>Activo / Amenaza</th><th>P</th><th>I</th><th>R</th><th>Nivel</th></tr></thead><tbody>${filas}</tbody></table></div>
+      ${sj.length?`<div class="aviso">⚠ Falta justificar P e I con fuente de datos en: ${sj.map(ridFull).join(', ')}.</div>`:''}
+      <p class="muted">Priorización automática: mayor R; ante empate, mayor impacto y luego mayor probabilidad.</p>
+      <div class="scroll"><table><thead><tr><th>Prior.</th><th class="id">ID</th><th>Activo / Amenaza</th><th>P</th><th>I</th><th>R</th><th>Nivel / Acción</th><th>Justificación de P e I (fuente de datos)</th></tr></thead><tbody>${filas}</tbody></table></div>
       <h3 style="margin-top:22px">Matriz de calor 5×5</h3>
       <p class="muted">Cada celda muestra R = P × I y los riesgos ubicados (número correlativo).</p>
-      <div class="scroll">${heat}</div>
+      <div class="scroll">${heatInh()}</div>
     </div>`;
 }
 
-/* ---- ⑥ Tratamiento ---- */
-function selControl(ix,val){
-  let o='<option value="">— Seleccionar control —</option>';
-  CONTROLES.forEach(c=>{o+=`<option ${val&&val.includes(c)?'selected':''}>${esc(c)}</option>`;});
-  return o;
+/* ---- ⑦ Tratamiento ---- */
+function chipsControl(ix,txt){
+  const items=String(txt||'').split(';').map(s=>s.trim()).filter(Boolean);
+  return items.map((c,k)=>{const cod=(c.match(/A\.\d+\.\d+/)||[''])[0],cat=CAT_POR_COD[cod];
+    return `<span class="chip" title="${esc(cat?cat.tema+' · '+cat.nombre:'Control fuera del catálogo')}">${esc(c)}<button title="Quitar" onclick="quitarControl(${ix},${k})">✕</button></span>`;}).join('');
 }
+function selCatalogo(ix){
+  let o='<option value="">＋ Agregar control del Anexo A…</option>';
+  for(const t of ["Organizacionales","Personas","Físicos","Tecnológicos"]){
+    o+=`<optgroup label="${t}">`+CATALOGO.filter(c=>c.tema===t).map(c=>`<option value="${c.cod}">${c.cod} ${esc(c.nombre)}</option>`).join('')+'</optgroup>';
+  }
+  return `<select onchange="agregarControl(${ix},this.value)">${o}</select>`;
+}
+function agregarControl(ix,cod){ if(!cod)return; const r=D.riesgos[ix]; if(codigosControl(r.control).includes(cod)){toast('Ese control ya está asignado');render();return;}
+  const c=CAT_POR_COD[cod]; r.control=[r.control,c.cod+' '+c.nombre].filter(s=>String(s||'').trim()).join('; '); render(); }
+function quitarControl(ix,k){ const r=D.riesgos[ix]; const it=String(r.control||'').split(';').map(s=>s.trim()).filter(Boolean); it.splice(k,1); r.control=it.join('; '); render(); }
 function rTratamiento(){
-  const rs=D.riesgos.slice().sort((a,b)=>(b.p*b.i)-(a.p*a.i));
-  const filas=rs.map(r=>{const R=r.p*r.i,nv=nivel(R),Rr=r.pr*r.ir,nvr=nivel(Rr),ix=D.riesgos.indexOf(r);
+  const filas=priorizados().map((r,k)=>{const R=Rinh(r),nv=nivel(R),Rr=Rres(r),nvr=nivel(Rr),ix=D.riesgos.indexOf(r);
+    const obliga=sobreCriterio(R);
     return `<tr>
-      <td><strong>${ridFull(r)}</strong><div><span class="badge ${clsNivel(nv)}">${nv} ${R}</span></div></td>
+      <td class="id"><strong>${k+1}. ${ridFull(r)}</strong><div><span class="badge ${clsNivel(nv)}">${nv} ${R}</span></div><div class="muted" style="font-size:11px">${ACCION[nv]}</div></td>
       <td style="width:110px"><select onchange="D.riesgos[${ix}].opcion=this.value;guardar()">
         ${["Mitigar","Transferir","Evitar","Aceptar"].map(o=>`<option ${r.opcion===o?'selected':''}>${o}</option>`).join('')}</select></td>
-      <td style="min-width:200px"><select onchange="D.riesgos[${ix}].control=this.value;guardar()">${selControl(ix,r.control)}</select>
-        <div class="muted" style="margin-top:4px;font-size:11px">${esc(r.control)}</div></td>
+      <td style="min-width:240px">${chipsControl(ix,r.control)||`<div class="${obliga?'mal':'muted'}" style="font-size:12px">${obliga?'Obligatorio: riesgo sobre el criterio':'Sin control'}</div>`}${selCatalogo(ix)}</td>
       <td><textarea style="min-height:52px" oninput="D.riesgos[${ix}].accion=this.value" onchange="guardar()">${esc(r.accion)}</textarea></td>
-      <td style="width:60px">${selPI(ix,'pr',r.pr)}</td>
-      <td style="width:60px">${selPI(ix,'ir',r.ir)}</td>
+      <td style="width:58px">${selPI(ix,'pr',r.pr)}</td>
+      <td style="width:58px">${selPI(ix,'ir',r.ir)}</td>
       <td style="text-align:center"><span class="badge ${clsNivel(nvr)}">${nvr} ${Rr}</span></td>
     </tr>`;}).join('');
   document.getElementById('tab-tratamiento').innerHTML=`
     <div class="panel">
       <h2 class="titulo">Plan de tratamiento y controles ISO/IEC 27001:2022</h2>
-      <p class="muted">Para cada riesgo se define la opción de tratamiento y el control del Anexo A, con la probabilidad e impacto residuales.</p>
-      <div class="scroll"><table><thead><tr><th>Riesgo (inherente)</th><th>Opción</th><th>Control (Anexo A)</th><th>Acción</th><th>P'</th><th>I'</th><th>Residual</th></tr></thead><tbody>${filas}</tbody></table></div>
+      <p class="muted">Riesgos en orden de prioridad. Para cada uno se define la opción de tratamiento y uno o más controles del catálogo del Anexo A (93 controles incluidos), con la probabilidad e impacto residuales esperados (P', I'). El residual se confirma en el módulo Verificación.</p>
+      <div class="scroll"><table><thead><tr><th>Riesgo (inherente)</th><th>Opción</th><th>Controles (Anexo A)</th><th>Acción</th><th>P'</th><th>I'</th><th>Residual esperado</th></tr></thead><tbody>${filas}</tbody></table></div>
+      <details class="guia" style="margin-top:16px"><summary>📚 Catálogo Anexo A ISO/IEC 27001:2022 (${CATALOGO.length} controles)</summary>
+        <div class="scroll"><table><thead><tr><th>Control</th><th>Nombre</th><th>Tema</th><th>Riesgos que lo usan</th></tr></thead><tbody>
+        ${CATALOGO.map(c=>{const us=D.riesgos.filter(r=>codigosControl(r.control).includes(c.cod)).map(ridFull);return `<tr><td class="id">${c.cod}</td><td>${esc(c.nombre)}</td><td>${c.tema}</td><td>${us.join(', ')}</td></tr>`;}).join('')}
+        </tbody></table></div></details>
     </div>`;
 }
 
-/* ---- ⑦ Migración ---- */
+/* ---- ⑧ Migración ---- */
 function rMigracion(){
   const m=D.migracion;
   const filas=m.etapas.map((e,ix)=>`<tr>
     <td style="min-width:150px"><input value="${esc(e.etapa)}" oninput="D.migracion.etapas[${ix}].etapa=this.value" onchange="guardar()"></td>
     <td><textarea style="min-height:52px" oninput="D.migracion.etapas[${ix}].desc=this.value" onchange="guardar()">${esc(e.desc)}</textarea></td>
     <td style="width:130px"><select onchange="D.migracion.etapas[${ix}].estado=this.value;render()">
-      ${["Pendiente","En progreso","Completada"].map(o=>`<option ${e.estado===o?'selected':''}>${o}</option>`).join('')}</select></td>
-    <td><textarea style="min-height:52px" placeholder="IDs de recursos, reglas, capturas…" oninput="D.migracion.etapas[${ix}].evidencia=this.value" onchange="guardar()">${esc(e.evidencia)}</textarea></td>
+      ${["Pendiente","En progreso","Completada"].map(o=>`<option ${e.estado===o?'selected':''}>${o}</option>`).join('')}</select>
+      <div style="margin-top:4px"><span class="badge ${clsEstado(e.estado)}">${esc(e.estado)}</span></div></td>
+    <td style="min-width:230px"><textarea style="min-height:52px" placeholder="IDs de recursos (vpc-…, subnet-…, sg-…, i-…), reglas configuradas…" oninput="D.migracion.etapas[${ix}].evidencia=this.value" onchange="guardar()">${esc(e.evidencia)}</textarea>
+      <textarea style="min-height:40px;margin-top:4px" placeholder="Capturas: una URL o ruta por línea (ej. evidencias/e2-vpc.png)" oninput="D.migracion.etapas[${ix}].capturas=this.value" onchange="render()">${esc(e.capturas)}</textarea>${capturasHTML(e.capturas)}</td>
     </tr>`).join('');
   document.getElementById('tab-migracion').innerHTML=`
     <div class="panel">
       <h2 class="titulo">Plan de migración a AWS</h2>
       <label class="f"><span>Arquitectura AWS</span><textarea oninput="D.migracion.arquitectura=this.value" onchange="guardar()">${esc(m.arquitectura)}</textarea></label>
       <label class="f"><span>Responsabilidad compartida</span><textarea oninput="D.migracion.responsabilidad=this.value" onchange="guardar()">${esc(m.responsabilidad)}</textarea></label>
-      <h3 style="margin-top:14px">Etapas y evidencias</h3>
+      <h3 style="margin-top:14px">Etapas y evidencias de la implementación</h3>
+      <p class="muted">Las capturas se suben al repositorio en la carpeta <code>evidencias/</code> y se referencian por su ruta; se muestran aquí y en el PDF.</p>
       <div class="scroll"><table><thead><tr><th>Etapa</th><th>Descripción</th><th>Estado</th><th>Evidencia</th></tr></thead><tbody>${filas}</tbody></table></div>
     </div>`;
 }
 
-/* ---- ⑧ Verificación ---- */
+/* ---- ⑨ Verificación ---- */
 function rVerificacion(){
   const filas=D.verificacion.map((v,ix)=>`<tr>
-    <td><textarea style="min-height:48px" oninput="D.verificacion[${ix}].prueba=this.value" onchange="guardar()">${esc(v.prueba)}</textarea></td>
-    <td><textarea style="min-height:48px" oninput="D.verificacion[${ix}].resultado=this.value" onchange="guardar()">${esc(v.resultado)}</textarea></td>
-    <td style="width:120px"><input value="${esc(v.riesgo)}" oninput="D.verificacion[${ix}].riesgo=this.value" onchange="guardar()"></td>
+    <td style="min-width:170px"><textarea style="min-height:48px" oninput="D.verificacion[${ix}].prueba=this.value" onchange="guardar()">${esc(v.prueba)}</textarea>
+      <input style="margin-top:4px" value="${esc(v.riesgo)}" placeholder="Riesgos (R-G${esc(D.grupo)}-XX)" oninput="D.verificacion[${ix}].riesgo=this.value" onchange="render()"></td>
+    <td style="min-width:170px"><textarea style="min-height:48px" oninput="D.verificacion[${ix}].metodo=this.value" onchange="guardar()">${esc(v.metodo)}</textarea></td>
+    <td style="min-width:150px"><textarea style="min-height:48px" oninput="D.verificacion[${ix}].esperado=this.value" onchange="guardar()">${esc(v.esperado)}</textarea></td>
+    <td style="min-width:190px"><textarea style="min-height:48px" placeholder="Resultado real obtenido" oninput="D.verificacion[${ix}].resultado=this.value" onchange="guardar()">${esc(v.resultado)}</textarea>
+      <textarea style="min-height:34px;margin-top:4px" placeholder="Capturas: una URL o ruta por línea" oninput="D.verificacion[${ix}].capturas=this.value" onchange="render()">${esc(v.capturas)}</textarea>${capturasHTML(v.capturas)}</td>
+    <td style="width:120px"><select onchange="D.verificacion[${ix}].estado=this.value;render()">
+      ${["Pendiente","Aprobada","Fallida"].map(o=>`<option ${v.estado===o?'selected':''}>${o}</option>`).join('')}</select>
+      <div style="margin-top:4px"><span class="badge ${clsEstado(v.estado)}">${esc(v.estado)}</span></div></td>
     <td class="cell-del"><button class="danger mini" onclick="delVerif(${ix})">✕</button></td></tr>`).join('');
-  // comparación inherente vs residual
-  const comp=D.riesgos.slice().sort((a,b)=>(b.p*b.i)-(a.p*a.i)).map(r=>{
-    const R=r.p*r.i,Rr=r.pr*r.ir;
-    return `<tr><td><strong>${ridFull(r)}</strong></td>
+  const comp=priorizados().map(r=>{
+    const R=Rinh(r),Rr=Rres(r),ev=estadoVerif(r),ix=D.riesgos.indexOf(r),nec=requiereNuevo(r);
+    const crit=sobreCriterio(Rr)?'<span class="mal">Sobre criterio</span>':(ev.txt==="Verificado"?'<span class="ok">✔ Aceptable</span>':'<span class="muted">Aceptable si se verifica</span>');
+    return `<tr><td class="id"><strong>${ridFull(r)}</strong></td>
       <td><span class="badge ${clsNivel(nivel(R))}">${nivel(R)} ${R}</span></td>
       <td><span class="badge ${clsNivel(nivel(Rr))}">${nivel(Rr)} ${Rr}</span></td>
-      <td style="text-align:center">${sobreCriterio(Rr)?'<span class="tag" style="color:var(--rojoR)">Sobre criterio</span>':'<span style="color:var(--verde)">✔ Aceptable</span>'}</td></tr>`;
+      <td>R ${R} → ${Rr} <span class="muted">(−${R?Math.round((R-Rr)/R*100):0}%)</span></td>
+      <td><span class="badge ${ev.cls}">${ev.txt}</span>${ev.n?` <span class="muted">${ev.n} prueba(s)</span>`:''}</td>
+      <td>${crit}</td>
+      <td style="min-width:200px">${nec?`<textarea class="${String(r.nuevo||'').trim()?'':'falta'}" placeholder="Obligatorio: nuevo tratamiento o aceptación formal" oninput="D.riesgos[${ix}].nuevo=this.value" onchange="render()" style="min-height:44px">${esc(r.nuevo)}</textarea>`:'<span class="muted">—</span>'}</td></tr>`;
   }).join('');
   document.getElementById('tab-verificacion').innerHTML=`
     <div class="panel">
       <h2 class="titulo">Verificación y riesgo residual</h2>
-      <h3>Resultados de las pruebas</h3>
-      <div class="scroll"><table><thead><tr><th>Prueba</th><th>Resultado</th><th>Riesgo</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>
+      <h3>Pruebas de verificación</h3>
+      <p class="muted">Cada prueba indica el método, el resultado esperado y el resultado real obtenido sobre la infraestructura desplegada. Un riesgo queda <strong>Verificado</strong> solo cuando todas sus pruebas están aprobadas.</p>
+      <div class="scroll"><table><thead><tr><th>Prueba / Riesgos</th><th>Método</th><th>Esperado</th><th>Resultado obtenido / capturas</th><th>Estado</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>
       <div class="addbar"><button onclick="addVerif()">＋ Agregar prueba</button></div>
-      <h3 style="margin-top:20px">Comparación: riesgo inherente vs. residual</h3>
-      <div class="scroll"><table><thead><tr><th>ID</th><th>Inherente</th><th>Residual</th><th>vs. criterio (≤ 9)</th></tr></thead><tbody>${comp}</tbody></table></div>
+      <h3 style="margin-top:20px">Comparación automática: riesgo inherente vs. residual vs. criterio (≤ 9)</h3>
+      <div class="scroll"><table><thead><tr><th class="id">ID</th><th>Inherente</th><th>Residual</th><th>Reducción</th><th>Verificación</th><th>vs. criterio</th><th>Nuevo tratamiento</th></tr></thead><tbody>${comp}</tbody></table></div>
+      <h3 style="margin-top:20px">Matrices de calor: inherente vs. residual</h3>
+      <div class="heats">${heatInh('Riesgo inherente')}${heatRes('Riesgo residual')}</div>
     </div>`;
 }
-function addVerif(){ D.verificacion.push({prueba:"",resultado:"",riesgo:""}); render(); }
+function addVerif(){ D.verificacion.push({prueba:"",metodo:"",esperado:"",resultado:"",estado:"Pendiente",riesgo:"",capturas:""}); render(); }
 function delVerif(ix){ if(confirm('¿Eliminar prueba?')){ D.verificacion.splice(ix,1); render(); } }
 
-/* ---- ⑨ Política ---- */
+/* ---- ⑩ Política ---- */
 function rPolitica(){
-  const p=D.politica;
+  const p=D.politica, sp=riesgosSinPolitica();
+  const traz=D.riesgos.map(r=>{const on=numsEn(p.onpremise).has(r.n),cl=numsEn(p.oncloud).has(r.n);
+    return `<tr><td class="id">${ridFull(r)}</td><td>${esc(r.amenaza)}</td><td style="text-align:center">${on?'✔':''}</td><td style="text-align:center">${cl?'✔':''}</td></tr>`;}).join('');
   document.getElementById('tab-politica').innerHTML=`
     <div class="panel">
       <h2 class="titulo">Política de seguridad de la información</h2>
-      <label class="f"><span>Política general (objetivo, alcance, roles, marco normativo, lineamientos, sanciones, ciclo de revisión)</span>
-        <textarea style="min-height:140px" oninput="D.politica.general=this.value" onchange="guardar()">${esc(p.general)}</textarea></label>
-      <label class="f"><span>Política específica — ámbito on premise (con riesgos que mitiga)</span>
-        <textarea oninput="D.politica.onpremise=this.value" onchange="guardar()">${esc(p.onpremise)}</textarea></label>
-      <label class="f"><span>Política específica — ámbito on cloud / AWS (con riesgos que mitiga)</span>
-        <textarea oninput="D.politica.oncloud=this.value" onchange="guardar()">${esc(p.oncloud)}</textarea></label>
-      <p class="muted">Fundamento normativo: ISO/IEC 27001:2022, ISO/IEC 27002:2022, NIST CSF 2.0, Ley 21.663 (Marco de Ciberseguridad) y Ley 21.719 (Protección de Datos Personales).</p>
+      <h3>Política general</h3>
+      ${p.estructura.map((x,ix)=>`<label class="f"><span>${esc(x.elemento)}</span><textarea oninput="D.politica.estructura[${ix}].contenido=this.value" onchange="guardar()">${esc(x.contenido)}</textarea></label>`).join('')}
+      <h3 style="margin-top:16px">Políticas específicas</h3>
+      <label class="f"><span>Ámbito on premise (indicar los riesgos que mitiga: R-G${esc(D.grupo)}-XX)</span>
+        <textarea oninput="D.politica.onpremise=this.value" onchange="render()">${esc(p.onpremise)}</textarea></label>
+      <label class="f"><span>Ámbito on cloud / AWS (indicar los riesgos que mitiga: R-G${esc(D.grupo)}-XX)</span>
+        <textarea oninput="D.politica.oncloud=this.value" onchange="render()">${esc(p.oncloud)}</textarea></label>
+      <h3 style="margin-top:16px">Trazabilidad riesgo → política (calculada)</h3>
+      ${sp.length?`<div class="aviso">⚠ Sin política que los mitigue: ${sp.map(ridFull).join(', ')}.</div>`:'<p class="ok">✔ Todos los riesgos están cubiertos por al menos una política específica.</p>'}
+      <div class="scroll"><table><thead><tr><th class="id">Riesgo</th><th>Amenaza</th><th>On premise</th><th>On cloud</th></tr></thead><tbody>${traz}</tbody></table></div>
     </div>`;
 }
 
-/* ---- ⑩ Documento ---- */
+/* ---- ⑪ Documento ---- */
 function rDocumento(){
   document.getElementById('tab-documento').innerHTML=`
     <div class="panel no-print">
       <h2 class="titulo">Documento técnico (PDF)</h2>
-      <p class="muted">Genera el documento técnico completo a partir de los datos registrados. Usa el botón para abrir el diálogo de impresión y guardar como PDF (destino: «Guardar como PDF»).</p>
+      <p class="muted">Genera el documento técnico completo a partir de los datos registrados. El botón abre el diálogo de impresión: elegir el destino «Guardar como PDF».</p>
       <button onclick="window.print()">🖨 Generar / descargar PDF</button>
     </div>
     <div class="panel" id="doc-print">${documentoHTML()}</div>`;
 }
 function documentoHTML(){
-  const rs=D.riesgos, porNivel={Bajo:0,Medio:0,Alto:0,Crítico:0}; rs.forEach(r=>porNivel[nivel(r.p*r.i)]++);
-  const sortInh=rs.slice().sort((a,b)=>(b.p*b.i)-(a.p*a.i));
-  // heat
-  let heat='<table class="heat"><tbody>';
-  for(let i=5;i>=1;i--){ heat+=`<tr><td class="axis">I=${i}</td>`;
-    for(let p=1;p<=5;p++){ const R=p*i,nv=nivel(R);
-      const ids=rs.filter(r=>r.p===p&&r.i===i).map(r=>String(r.n).padStart(2,'0')).join(' ');
-      heat+=`<td class="${clsNivel(nv)}">${R}${ids?`<span class="ids">${ids}</span>`:''}</td>`;
-    } heat+='</tr>'; }
-  heat+='<tr><td class="axis"></td>'+[1,2,3,4,5].map(p=>`<td class="axis">P=${p}</td>`).join('')+'</tr></tbody></table>';
-  const G=esc(D.grupo);
+  const rs=D.riesgos, porNivel={Bajo:0,Medio:0,Alto:0,Crítico:0}; rs.forEach(r=>porNivel[nivel(Rinh(r))]++);
+  const pri=priorizados(), G=esc(D.grupo);
+  const etapas=D.migracion.etapas, hechas=etapas.filter(e=>/completad/i.test(e.estado)).length;
+  const tabla=(cols,arr)=>`<table><thead><tr>${cols.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${arr.map(x=>`<tr>${cols.map(([k])=>`<td>${esc(x[k])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   return `
-  <div style="text-align:center;padding:30px 0 10px">
-    <div style="font-size:30px;font-weight:800;color:var(--rojo)">DARSR</div>
+  <div style="text-align:center;padding:40px 0 10px">
+    <div style="font-size:30px;font-weight:800;color:#c8102e">DARSR</div>
     <h1 style="margin:6px 0">Migración Segura de Infraestructura On Premise a AWS</h1>
     <p>Sistema de Gestión de Riesgos — TecnoNorte</p>
-    <p><strong>Grupo ${G}</strong> · ${esc(D.integrantes)}</p>
+    <p><strong>Grupo ${G}</strong></p>
+    <p>Integrantes: ${esc(D.integrantes)}</p>
     <p>Fecha: ${esc(D.fecha)}</p>
     <p>Sistema: <a href="${esc(D.urlSistema)}">${esc(D.urlSistema)}</a><br>Repositorio: <a href="${esc(D.urlRepo)}">${esc(D.urlRepo)}</a></p>
     <p class="muted">Diseño de Arquitectura de Redes Seguras · INACAP La Serena · Docente: Daniel Ruz Moreno</p>
@@ -541,8 +815,10 @@ function documentoHTML(){
     <tr><th>Activos</th><td>${D.inventario.length}</td><th>Riesgos</th><td>${rs.length}</td></tr>
     <tr><th>Críticos</th><td>${porNivel.Crítico}</td><th>Altos</th><td>${porNivel.Alto}</td></tr>
     <tr><th>Medios</th><td>${porNivel.Medio}</td><th>Bajos</th><td>${porNivel.Bajo}</td></tr>
-    <tr><th>Riesgos sobre criterio (inherente)</th><td>${rs.filter(r=>sobreCriterio(r.p*r.i)).length}</td>
-        <th>Riesgos sobre criterio (residual)</th><td>${rs.filter(r=>sobreCriterio(r.pr*r.ir)).length}</td></tr>
+    <tr><th>Controles Anexo A definidos</th><td>${controlesDistintos().size}</td><th>Controles aplicados y verificados</th><td>${controlesVerificados().size}</td></tr>
+    <tr><th>Avance de la migración</th><td>${hechas} de ${etapas.length} etapas (${etapas.length?Math.round(hechas/etapas.length*100):0}%)</td><th>Pruebas aprobadas</th><td>${D.verificacion.filter(v=>v.estado==="Aprobada").length} de ${D.verificacion.length}</td></tr>
+    <tr><th>Riesgos sobre criterio (inherente)</th><td>${rs.filter(r=>sobreCriterio(Rinh(r))).length}</td>
+        <th>Riesgos sobre criterio (residual)</th><td>${rs.filter(r=>sobreCriterio(Rres(r))).length}</td></tr>
   </tbody></table>
 
   <h2>2. Alcance del SGSI y criterio de aceptación</h2>
@@ -551,45 +827,61 @@ function documentoHTML(){
   <p><strong>Criterio de aceptación:</strong> ${esc(D.alcance.criterio)}</p>
 
   <h2>3. Inventario de activos on premise</h2>
-  <table><thead><tr><th>ID</th><th>Activo</th><th>Tipo</th><th>Zona</th><th>IP</th><th>Servicio</th><th>Clasificación</th><th>Responsable</th></tr></thead><tbody>
-  ${D.inventario.map(a=>`<tr><td>${esc(a.id)}</td><td>${esc(a.activo)}</td><td>${esc(a.tipo)}</td><td>${esc(a.zona)}</td><td>${esc(a.ip)}</td><td>${esc(a.servicio)}</td><td>${esc(a.clasif)}</td><td>${esc(a.resp)}</td></tr>`).join('')}
+  <h3>3.1 Especificaciones técnicas del caso</h3>
+  <p><strong>Zonas de red</strong></p>${tabla(COLS_ZONAS,D.especificaciones.zonas)}
+  <p><strong>Equipos, direccionamiento y servicios</strong></p>${tabla(COLS_EQUIPOS,D.especificaciones.equipos)}
+  <p><strong>Tienda web</strong></p>${tabla(COLS_COMP,D.especificaciones.tienda)}
+  <p><strong>Base de datos</strong></p>${tabla(COLS_COMP,D.especificaciones.bd)}
+  <h3>3.2 Inventario de activos</h3>
+  <table><thead><tr><th class="id">ID</th><th>Activo</th><th>Tipo</th><th>Zona</th><th>IP</th><th>Servicio</th><th>Clasificación</th><th>Responsable</th></tr></thead><tbody>
+  ${D.inventario.map(a=>`<tr><td class="id">${esc(a.id)}</td><td>${esc(a.activo)}</td><td>${esc(a.tipo)}</td><td>${esc(a.zona)}</td><td>${esc(a.ip)}</td><td>${esc(a.servicio)}</td><td>${esc(a.clasif)}</td><td>${esc(a.resp)}</td></tr>`).join('')}
   </tbody></table>
 
   <h2>4. Amenazas, vulnerabilidades y evidencias</h2>
-  <table><thead><tr><th>ID</th><th>Activo</th><th>Amenaza</th><th>Vulnerabilidad</th><th>Evidencia</th></tr></thead><tbody>
-  ${rs.map(r=>`<tr><td>${ridFull(r)}</td><td>${esc(r.activo)}</td><td>${esc(r.amenaza)}</td><td>${esc(r.vuln)}</td><td>${esc(r.fuente)}</td></tr>`).join('')}
+  <table><thead><tr><th class="id">ID</th><th>Activo</th><th>Amenaza</th><th>Vulnerabilidad</th><th>Evidencia</th></tr></thead><tbody>
+  ${rs.map(r=>`<tr><td class="id">${ridFull(r)}</td><td>${esc(r.activo)}</td><td>${esc(r.amenaza)}</td><td>${esc(r.vuln)}</td><td>${esc(r.fuente)}</td></tr>`).join('')}
   </tbody></table>
 
   <h2>5. Matriz de riesgo inherente</h2>
-  <table><thead><tr><th>ID</th><th>Activo</th><th>P</th><th>I</th><th>R</th><th>Nivel</th></tr></thead><tbody>
-  ${sortInh.map(r=>{const R=r.p*r.i;return `<tr><td>${ridFull(r)}</td><td>${esc(r.activo)}</td><td>${r.p}</td><td>${r.i}</td><td><strong>${R}</strong></td><td><span class="badge ${clsNivel(nivel(R))}">${nivel(R)}</span></td></tr>`;}).join('')}
+  <table><thead><tr><th>Prior.</th><th class="id">ID</th><th>Activo</th><th>P</th><th>I</th><th>R</th><th>Nivel / Acción</th><th>Justificación de P e I (fuente)</th></tr></thead><tbody>
+  ${pri.map((r,k)=>{const R=Rinh(r),nv=nivel(R);return `<tr><td>${k+1}</td><td class="id">${ridFull(r)}</td><td>${esc(r.activo)}</td><td>${r.p}</td><td>${r.i}</td><td><strong>${R}</strong></td><td><span class="badge ${clsNivel(nv)}">${nv}</span><br>${ACCION[nv]}</td><td>${esc(r.just)}</td></tr>`;}).join('')}
   </tbody></table>
-  <h3>Matriz de calor 5×5</h3>${heat}
+  <h3>Matriz de calor 5×5</h3>${heatInh()}
 
   <h2>6. Plan de tratamiento con controles ISO/IEC 27001:2022</h2>
-  <table><thead><tr><th>ID</th><th>Opción</th><th>Control (Anexo A)</th><th>Acción</th><th>Residual</th></tr></thead><tbody>
-  ${sortInh.map(r=>{const Rr=r.pr*r.ir;return `<tr><td>${ridFull(r)}</td><td>${esc(r.opcion)}</td><td>${esc(r.control)}</td><td>${esc(r.accion)}</td><td><span class="badge ${clsNivel(nivel(Rr))}">${nivel(Rr)} ${Rr}</span></td></tr>`;}).join('')}
+  <table><thead><tr><th class="id">ID</th><th>Inherente</th><th>Opción</th><th>Controles (Anexo A)</th><th>Acción</th><th>Residual esperado</th></tr></thead><tbody>
+  ${pri.map(r=>{const R=Rinh(r),Rr=Rres(r);return `<tr><td class="id">${ridFull(r)}</td><td><span class="badge ${clsNivel(nivel(R))}">${nivel(R)} ${R}</span></td><td>${esc(r.opcion)}</td><td>${esc(r.control).replace(/; /g,'<br>')}</td><td>${esc(r.accion)}</td><td><span class="badge ${clsNivel(nivel(Rr))}">${nivel(Rr)} ${Rr}</span></td></tr>`;}).join('')}
   </tbody></table>
 
-  <h2>7. Plan de migración, arquitectura AWS y responsabilidad compartida</h2>
+  <h2>7. Plan de migración, arquitectura AWS, responsabilidad compartida y evidencias</h2>
   <p><strong>Arquitectura:</strong> ${esc(D.migracion.arquitectura)}</p>
   <p><strong>Responsabilidad compartida:</strong> ${esc(D.migracion.responsabilidad)}</p>
   <table><thead><tr><th>Etapa</th><th>Descripción</th><th>Estado</th><th>Evidencia</th></tr></thead><tbody>
-  ${D.migracion.etapas.map(e=>`<tr><td>${esc(e.etapa)}</td><td>${esc(e.desc)}</td><td>${esc(e.estado)}</td><td>${esc(e.evidencia)}</td></tr>`).join('')}
+  ${etapas.map(e=>`<tr><td>${esc(e.etapa)}</td><td>${esc(e.desc)}</td><td>${esc(e.estado)}</td><td>${esc(e.evidencia)}</td></tr>`).join('')}
   </tbody></table>
+  ${etapas.filter(e=>String(e.capturas||'').trim()).map(e=>`<p><strong>Capturas — ${esc(e.etapa)}</strong></p>${capturasHTML(e.capturas)}`).join('')}
 
-  <h2>8. Verificación y riesgo residual</h2>
-  <table><thead><tr><th>Prueba</th><th>Resultado</th><th>Riesgo</th></tr></thead><tbody>
-  ${D.verificacion.map(v=>`<tr><td>${esc(v.prueba)}</td><td>${esc(v.resultado)}</td><td>${esc(v.riesgo)}</td></tr>`).join('')}
+  <h2>8. Verificación: resultados de pruebas y riesgo residual</h2>
+  <table><thead><tr><th>Prueba</th><th>Método</th><th>Esperado</th><th>Resultado obtenido</th><th>Estado</th><th>Riesgos</th></tr></thead><tbody>
+  ${D.verificacion.map(v=>`<tr><td>${esc(v.prueba)}</td><td>${esc(v.metodo)}</td><td>${esc(v.esperado)}</td><td>${esc(v.resultado)||'<em>Pendiente de ejecutar</em>'}</td><td>${esc(v.estado)}</td><td>${esc(v.riesgo)}</td></tr>`).join('')}
   </tbody></table>
-  <table><thead><tr><th>ID</th><th>Inherente</th><th>Residual</th></tr></thead><tbody>
-  ${sortInh.map(r=>{const R=r.p*r.i,Rr=r.pr*r.ir;return `<tr><td>${ridFull(r)}</td><td><span class="badge ${clsNivel(nivel(R))}">${nivel(R)} ${R}</span></td><td><span class="badge ${clsNivel(nivel(Rr))}">${nivel(Rr)} ${Rr}</span></td></tr>`;}).join('')}
+  ${D.verificacion.filter(v=>String(v.capturas||'').trim()).map(v=>`<p><strong>Capturas — ${esc(v.prueba)}</strong></p>${capturasHTML(v.capturas)}`).join('')}
+  <h3>Riesgo residual comparado con el inherente</h3>
+  <table><thead><tr><th class="id">ID</th><th>Inherente</th><th>Residual</th><th>Verificación</th><th>vs. criterio (≤ 9)</th><th>Nuevo tratamiento</th></tr></thead><tbody>
+  ${pri.map(r=>{const R=Rinh(r),Rr=Rres(r),ev=estadoVerif(r);return `<tr><td class="id">${ridFull(r)}</td><td><span class="badge ${clsNivel(nivel(R))}">${nivel(R)} ${R}</span></td><td><span class="badge ${clsNivel(nivel(Rr))}">${nivel(Rr)} ${Rr}</span></td><td>${ev.txt}</td><td>${sobreCriterio(Rr)?'Sobre criterio':'Aceptable'}</td><td>${requiereNuevo(r)?(esc(r.nuevo)||'<em>Falta definir</em>'):'—'}</td></tr>`;}).join('')}
   </tbody></table>
+  <div class="heats" style="margin-top:10px">${heatInh('Riesgo inherente')}${heatRes('Riesgo residual')}</div>
 
   <h2>9. Política de seguridad de la información</h2>
-  <p><strong>Política general:</strong> ${esc(D.politica.general)}</p>
-  <p><strong>Política on premise:</strong> ${esc(D.politica.onpremise)}</p>
-  <p><strong>Política on cloud:</strong> ${esc(D.politica.oncloud)}</p>
+  <h3>9.1 Política general</h3>
+  <table><tbody>${D.politica.estructura.map(x=>`<tr><th style="width:22%">${esc(x.elemento)}</th><td>${esc(x.contenido)}</td></tr>`).join('')}</tbody></table>
+  <h3>9.2 Políticas específicas</h3>
+  <p><strong>On premise:</strong> ${esc(D.politica.onpremise)}</p>
+  <p><strong>On cloud:</strong> ${esc(D.politica.oncloud)}</p>
+  <h3>9.3 Trazabilidad riesgo → política</h3>
+  <table><thead><tr><th class="id">Riesgo</th><th>Amenaza</th><th>On premise</th><th>On cloud</th></tr></thead><tbody>
+  ${rs.map(r=>`<tr><td class="id">${ridFull(r)}</td><td>${esc(r.amenaza)}</td><td>${numsEn(D.politica.onpremise).has(r.n)?'✔':''}</td><td>${numsEn(D.politica.oncloud).has(r.n)?'✔':''}</td></tr>`).join('')}
+  </tbody></table>
   `;
 }
 
@@ -602,7 +894,7 @@ function exportJSON(){
 }
 function importJSON(ev){
   const f=ev.target.files[0]; if(!f)return;
-  const rd=new FileReader(); rd.onload=()=>{ try{ D=JSON.parse(rd.result); guardar(); render(); toast('Datos importados'); }catch(e){ alert('Archivo JSON inválido'); } };
+  const rd=new FileReader(); rd.onload=()=>{ try{ const d=JSON.parse(rd.result); if(!d||!Array.isArray(d.riesgos)||!d.migracion) throw 0; D=normalizar(d); guardar(); render(); toast('Datos importados'); }catch(e){ toast('Archivo JSON inválido'); } };
   rd.readAsText(f); ev.target.value='';
 }
 

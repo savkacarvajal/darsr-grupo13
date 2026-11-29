@@ -6,17 +6,15 @@ de **TecnoNorte** hacia **AWS**, basado en un Sistema de Gestión de Seguridad d
 
 **Asignatura:** Diseño de Arquitectura de Redes Seguras — INACAP La Serena
 **Docente:** Daniel Ruz Moreno
-**Grupo:** 4 _(reemplazar por el número de grupo)_
+**Grupo:** 13
 **Integrantes:** Savka Carvajal · Carlos Villarroel · Esteban Ardiles
 
-- **Sistema publicado (Cloudflare Pages):** https://darsr-grupo4.pages.dev
-- **Repositorio (GitHub):** https://github.com/savkacarvajal/darsr-grupo4
-- **Datos del proyecto:** [`/data/proyecto-grupo4.json`](data/proyecto-grupo4.json)
+- **Sistema publicado (Cloudflare Pages):** https://darsr-grupo13.pages.dev
+- **Repositorio (GitHub):** https://github.com/savkacarvajal/darsr-grupo13
+- **Datos del proyecto:** [`/data/proyecto-grupo13.json`](data/proyecto-grupo13.json)
 
-> Reemplazar `N` / `grupo4` por el número de grupo asignado en: el nombre del repo, el subdominio
-> de Cloudflare, el archivo de datos, la base `darsr_g4`, la VPC `10.4.0.0/16` y los IDs `R-G4-XX`.
-> El número de grupo se edita dentro del propio sistema (módulo **② Alcance → Grupo (N)**) y se
-> propaga automáticamente a toda la nomenclatura.
+> Nomenclatura del grupo 13: repo `darsr-grupo13`, subdominio `darsr-grupo13.pages.dev`,
+> datos `/data/proyecto-grupo13.json`, base `darsr_g13`, VPC `10.13.0.0/16` y riesgos `R-G13-XX`.
 
 ---
 
@@ -24,6 +22,21 @@ de **TecnoNorte** hacia **AWS**, basado en un Sistema de Gestión de Seguridad d
 
 | # | Módulo | Función |
 |---|---|---|
+| ① | Resumen | Indicadores automáticos: activos, riesgos por nivel, controles definidos y verificados, avance de la migración, pruebas aprobadas y riesgos sobre el criterio (inherente y residual), con avisos de datos faltantes |
+| ② | Alcance | Alcance del SGSI, objetivos de la migración y criterio de aceptación del riesgo |
+| ③ | Especificaciones | Zonas de red, equipos con direccionamiento, componentes de la tienda y de la base de datos, con la falencia detectada en cada uno |
+| ④ | Inventario | Activos con tipo, zona, IP, servicio, clasificación y responsable |
+| ⑤ | Identificación | Amenazas y vulnerabilidades por activo, con su evidencia (archivo y línea del código o especificación) |
+| ⑥ | Matriz | R = P × I, nivel con su acción, justificación obligatoria de P e I con fuente de datos, priorización automática y matriz de calor 5×5 |
+| ⑦ | Tratamiento | Opción de tratamiento y uno o más controles elegidos del catálogo completo del Anexo A ISO/IEC 27001:2022 (93 controles), con residual esperado |
+| ⑧ | Migración | Plan por etapas con estado, arquitectura AWS, responsabilidad compartida y evidencias (IDs de recursos y capturas) |
+| ⑨ | Verificación | Pruebas con método, resultado esperado y obtenido; estado de verificación por riesgo, comparación inherente vs. residual vs. criterio, nuevo tratamiento obligatorio si queda sobre el umbral y matrices de calor inherente/residual |
+| ⑩ | Política | Política general por elementos (objetivo, alcance, roles, marco normativo, lineamientos, sanciones, ciclo de revisión), políticas específicas on premise / on cloud y trazabilidad riesgo → política calculada |
+| ⑪ | Documento | Generación automática del documento técnico en PDF (estructura 0–9 de la pauta) |
+
+Persistencia en el navegador (**localStorage**) + **exportación/importación JSON**.
+
+---|---|---|
 | ① | Resumen | Indicadores calculados automáticamente (activos, riesgos por nivel, controles, avance, riesgos sobre criterio) |
 | ② | Alcance | Alcance del SGSI, objetivos y criterio de aceptación del riesgo |
 | ③ | Inventario | Activos con tipo, zona, IP, servicio, clasificación y responsable |
@@ -74,29 +87,34 @@ Persistencia en el navegador (**localStorage**) + **exportación/importación JS
 
 ---
 
-## Modificaciones respecto de la actividad práctica base
+## Modificaciones respecto de la actividad práctica
 
-Este sistema **amplía** la "Matriz de Riesgos" de la actividad práctica (CoopAndes Digital)
-hasta una aplicación completa de gestión de la migración. Cambios principales:
+La actividad práctica (matriz de riesgos de CoopAndes Digital) pedía un `index.html` con formulario
+de riesgos, cálculo R = P × I con color y acción, tabla ordenada, matriz de calor 5×5, control
+propuesto y riesgo residual. El grupo no conservó un repositorio de esa actividad, por lo que este
+sistema se construyó cumpliendo esos requisitos base y ampliándolos así:
 
-- De una única vista de matriz a **10 módulos** navegables de un SGSI.
-- **Panel de resumen** con indicadores automáticos (riesgos por nivel, controles, avance, riesgos sobre criterio).
-- **Inventario de activos** e **identificación** de amenazas/vulnerabilidades con evidencia.
-- **Catálogo de controles del Anexo A de ISO/IEC 27001:2022** integrado en el tratamiento.
-- **Módulo de migración** (etapas, arquitectura AWS y responsabilidad compartida) y **verificación** con riesgo residual.
-- **Política de seguridad** general + específicas, trazables a los riesgos.
-- **Generación automática del documento técnico en PDF** a partir de los datos.
-- **Exportación/importación en JSON** y persistencia en `localStorage`.
-- Caso **TecnoNorte** precargado con falencias detectadas en el código, el script SQL y las especificaciones.
+- De una vista de matriz a **11 módulos** navegables de un SGSI aplicados al caso **TecnoNorte**.
+- **Especificaciones del caso** cargadas en el sistema (topología, tienda y base de datos) con la falencia de cada componente.
+- **Justificación obligatoria de P e I** con fuente de datos (OWASP, CWE, CIS, AWS, Ley 21.719), con aviso si falta.
+- **Priorización automática** (R, luego impacto, luego probabilidad) y acción por nivel.
+- **Catálogo completo del Anexo A ISO/IEC 27001:2022** (93 controles) con selección múltiple por riesgo.
+- **Módulo de migración** con etapas, arquitectura AWS, responsabilidad compartida y evidencias con capturas.
+- **Verificación** con resultado esperado vs. obtenido; un riesgo solo cuenta como verificado cuando todas sus pruebas están aprobadas, y si queda sobre el umbral exige un nuevo tratamiento.
+- **Matrices de calor inherente y residual** lado a lado.
+- **Política** estructurada por elementos con **trazabilidad riesgo → política** calculada.
+- **Panel de resumen** con indicadores y avisos de datos faltantes.
+- **Documento técnico en PDF** generado desde los datos con la estructura mínima de la pauta.
+- **Exportación/importación JSON** y persistencia en `localStorage`.
 
 ---
 
 ## Despliegue en Cloudflare Pages
 
-1. Subir este repositorio a GitHub como `darsr-grupo4` (público).
+1. Subir este repositorio a GitHub como `darsr-grupo13` (público).
 2. En Cloudflare → **Workers & Pages** → crear aplicación de tipo **Pages** e importar el repositorio.
 3. Configurar **sin framework**, **sin comando de build**, directorio raíz como salida.
-4. Nombre del proyecto: `darsr-grupo4` → URL pública `https://darsr-grupo4.pages.dev`.
+4. Nombre del proyecto: `darsr-grupo13` → URL pública `https://darsr-grupo13.pages.dev`.
 5. Cada `push` actualiza el sitio automáticamente.
 
 ## Uso local
@@ -106,9 +124,10 @@ Abrir `index.html` en cualquier navegador (Firefox o Chrome). No requiere servid
 ## Estructura
 
 ```
-darsr-grupo4/
+darsr-grupo13/
 ├── index.html                  # Sistema completo (HTML + CSS + JS, sin backend)
 ├── data/
-│   └── proyecto-grupo4.json     # Datos del proyecto (export del sistema)
+│   └── proyecto-grupo13.json   # Datos del proyecto (export del sistema)
+├── evidencias/                 # Capturas de la implementación y de las pruebas
 └── README.md
 ```

@@ -1,0 +1,811 @@
+{
+  "grupo": "13",
+  "integrantes": "Savka Carvajal · Carlos Villarroel · Esteban Ardiles",
+  "fecha": "2026-11-29",
+  "urlSistema": "https://darsr-grupo13.pages.dev",
+  "urlRepo": "https://github.com/savkacarvajal/darsr-grupo13",
+  "alcance": {
+    "descripcion": "El SGSI cubre la infraestructura TI que soporta la tienda web TecnoNorte, en su estado actual on premise y su estado destino on cloud (AWS): servidor web (Apache 2.4 + PHP 8.3), base de datos MariaDB (base darsr_tienda con datos personales de clientes), equipos de red perimetral e interna con segmentación en VLAN, servidor de archivos (Samba) y el proceso de migración hacia la VPC 10.13.0.0/16 en AWS. Quedan fuera de alcance los equipos personales de usuarios finales y la red del ISP, salvo el punto de interconexión de borde.",
+    "objetivos": "1) Preservar confidencialidad, integridad y disponibilidad de la tienda y de los datos personales durante y después de la migración. 2) Eliminar las falencias detectadas en la arquitectura, la aplicación y la base de datos on premise. 3) Aplicar mínimo privilegio, segregación de redes y cifrado (tránsito y reposo) en AWS. 4) Cumplir el marco normativo (ISO 27001/27002:2022, NIST CSF 2.0, Ley 21.663 y Ley 21.719).",
+    "criterio": "Aceptable: riesgo residual ≤ 9 (niveles Bajo y Medio), se acepta con monitoreo. No aceptable: riesgo Alto (10–16) y Crítico (17–25), con obligación de tratar hasta reducir el riesgo residual a ≤ 9 (objetivo deseable ≤ 6). Todo riesgo que tras el tratamiento permanezca > 9 debe justificar un nuevo tratamiento o una aceptación formal documentada por la dirección."
+  },
+  "especificaciones": {
+    "zonas": [
+      {
+        "zona": "Internet / ISP",
+        "segmento": "Enlace WAN del proveedor",
+        "vlan": "99",
+        "proposito": "Salida a Internet del router de borde."
+      },
+      {
+        "zona": "DMZ",
+        "segmento": "200.100.0.0/29",
+        "vlan": "100",
+        "proposito": "Servicios publicados hacia Internet."
+      },
+      {
+        "zona": "LAN Usuarios",
+        "segmento": "192.168.10.0/24",
+        "vlan": "10",
+        "proposito": "Estaciones de trabajo del personal (DHCP)."
+      },
+      {
+        "zona": "LAN Servidores",
+        "segmento": "192.168.20.0/24",
+        "vlan": "20",
+        "proposito": "Servidores internos de la organización."
+      },
+      {
+        "zona": "AWS (destino)",
+        "segmento": "10.13.0.0/16",
+        "vlan": "—",
+        "proposito": "VPC de destino de la migración (N = 13)."
+      }
+    ],
+    "equipos": [
+      {
+        "equipo": "Internet / ISP",
+        "interfaz": "—",
+        "ip": "—",
+        "servicios": "Enlace del proveedor, conectado al Switch DMZ (VLAN 99).",
+        "obs": ""
+      },
+      {
+        "equipo": "Router",
+        "interfaz": "G0/0.99",
+        "ip": "IP del proveedor",
+        "servicios": "Cisco: interfaz externa, NAT outside.",
+        "obs": "Credenciales cisco/cisco → R-G13-09"
+      },
+      {
+        "equipo": "Router",
+        "interfaz": "G0/0.100",
+        "ip": "200.100.0.6/29",
+        "servicios": "Gateway de la DMZ, NAT inside.",
+        "obs": ""
+      },
+      {
+        "equipo": "Switch DMZ",
+        "interfaz": "Acceso / troncal",
+        "ip": "—",
+        "servicios": "Cisco: VLAN 99 y 100, troncal hacia el router.",
+        "obs": "Credenciales cisco/cisco → R-G13-09"
+      },
+      {
+        "equipo": "Servidor web",
+        "interfaz": "ens2",
+        "ip": "200.100.0.1/29",
+        "servicios": "Ubuntu Server: Apache + PHP (80), tienda TecnoNorte; SSH (22).",
+        "obs": "Solo HTTP → R-G13-07; SSH expuesto → R-G13-09"
+      },
+      {
+        "equipo": "Base de datos",
+        "interfaz": "ens2",
+        "ip": "200.100.0.3/29",
+        "servicios": "Ubuntu Server: MariaDB (3306), base darsr_tienda; SSH (22).",
+        "obs": "BD con PII en la DMZ → R-G13-06"
+      },
+      {
+        "equipo": "Router",
+        "interfaz": "G0/1",
+        "ip": "192.168.10.1/24",
+        "servicios": "Gateway VLAN 10 y servidor DHCP de usuarios.",
+        "obs": ""
+      },
+      {
+        "equipo": "Switch",
+        "interfaz": "Acceso VLAN 10",
+        "ip": "—",
+        "servicios": "Cisco: puertos de acceso VLAN 10.",
+        "obs": ""
+      },
+      {
+        "equipo": "Estación de trabajo",
+        "interfaz": "eth0 / ens2",
+        "ip": "DHCP",
+        "servicios": "Cliente de la LAN de usuarios y equipo de auditoría.",
+        "obs": ""
+      },
+      {
+        "equipo": "Router",
+        "interfaz": "G0/2",
+        "ip": "192.168.20.1/24",
+        "servicios": "Gateway VLAN 20.",
+        "obs": ""
+      },
+      {
+        "equipo": "Switch 2",
+        "interfaz": "Acceso VLAN 20",
+        "ip": "—",
+        "servicios": "Cisco: puertos de acceso VLAN 20.",
+        "obs": ""
+      },
+      {
+        "equipo": "Servidor de archivos",
+        "interfaz": "ens2",
+        "ip": "192.168.20.10/24",
+        "servicios": "Ubuntu Server: Samba (445), carpetas compartidas; SSH (22).",
+        "obs": "Credenciales cisco/cisco → R-G13-09"
+      }
+    ],
+    "tienda": [
+      {
+        "componente": "Tecnología",
+        "descripcion": "Apache 2.4 + PHP 8.3 sobre Ubuntu Server 24.04, protocolo HTTP (puerto 80).",
+        "obs": "Sin cifrado en tránsito → R-G13-07"
+      },
+      {
+        "componente": "index.php",
+        "descripcion": "Catálogo de productos con buscador.",
+        "obs": "SQL concatenado (línea 3) → R-G13-01; error de BD visible (línea 19) → R-G13-08"
+      },
+      {
+        "componente": "carrito.php",
+        "descripcion": "Carrito de compras basado en sesión.",
+        "obs": "Cookie de sesión sin flags Secure/HttpOnly/SameSite → R-G13-16"
+      },
+      {
+        "componente": "checkout.php",
+        "descripcion": "Formulario de compra: registra datos personales del cliente (nombre, RUT, correo, teléfono, dirección) y el pedido.",
+        "obs": "Sin validación ni token CSRF → R-G13-15 / R-G13-16; stock sin control (línea 14) → R-G13-17"
+      },
+      {
+        "componente": "admin.php",
+        "descripcion": "Panel de administración con el listado de pedidos y datos de clientes.",
+        "obs": "Sin autenticación → R-G13-02"
+      },
+      {
+        "componente": "config.php",
+        "descripcion": "Parámetros de conexión a la base de datos (servidor, usuario, contraseña y nombre de la base).",
+        "obs": "Contraseña en texto plano (línea 6) → R-G13-04"
+      },
+      {
+        "componente": "backup/",
+        "descripcion": "Directorio con respaldo de configuración publicado en el sitio.",
+        "obs": "config.php.bak descargable → R-G13-03"
+      }
+    ],
+    "bd": [
+      {
+        "componente": "Motor",
+        "descripcion": "MariaDB 10.11 sobre Ubuntu Server 24.04, puerto 3306.",
+        "obs": "3306 alcanzable desde la DMZ → R-G13-06"
+      },
+      {
+        "componente": "Base",
+        "descripcion": "darsr_tienda (script darsr_tienda.sql). En AWS se restaura como darsr_g13.",
+        "obs": ""
+      },
+      {
+        "componente": "Tabla productos",
+        "descripcion": "id, nombre, descripcion, precio, stock.",
+        "obs": ""
+      },
+      {
+        "componente": "Tabla clientes",
+        "descripcion": "id, nombre, rut, email, telefono, direccion, creado (datos personales).",
+        "obs": "PII sin cifrar → R-G13-13 / R-G13-14"
+      },
+      {
+        "componente": "Tabla pedidos",
+        "descripcion": "id, cliente_id, fecha, total, estado.",
+        "obs": ""
+      },
+      {
+        "componente": "Tabla detalle_pedido",
+        "descripcion": "id, pedido_id, producto_id, cantidad, precio.",
+        "obs": ""
+      },
+      {
+        "componente": "Usuario de aplicación",
+        "descripcion": "tienda, con acceso desde cualquier host ('%') y privilegios ALL sobre todas las bases.",
+        "obs": "GRANT ALL ON *.* (líneas 65-66) → R-G13-05"
+      }
+    ]
+  },
+  "inventario": [
+    {
+      "id": "A-01",
+      "activo": "Router de borde (Cisco)",
+      "tipo": "Red",
+      "zona": "Perímetro / DMZ / LAN (99, 100, 10, 20)",
+      "ip": "G0/0.99 IP proveedor · G0/0.100 200.100.0.6/29 · G0/1 192.168.10.1/24 · G0/2 192.168.20.1/24",
+      "servicio": "Enrutamiento, NAT, DHCP (VLAN 10)",
+      "clasif": "Interna",
+      "resp": "Administrador de red"
+    },
+    {
+      "id": "A-02",
+      "activo": "Switch DMZ (Cisco)",
+      "tipo": "Red",
+      "zona": "DMZ (99/100)",
+      "ip": "—",
+      "servicio": "Troncal VLAN 99/100",
+      "clasif": "Interna",
+      "resp": "Administrador de red"
+    },
+    {
+      "id": "A-03",
+      "activo": "Servidor web (Apache+PHP, tienda)",
+      "tipo": "Servidor",
+      "zona": "DMZ (100)",
+      "ip": "200.100.0.1/29",
+      "servicio": "HTTP 80, SSH 22",
+      "clasif": "Pública (servicio)",
+      "resp": "Administrador de sistemas"
+    },
+    {
+      "id": "A-04",
+      "activo": "Base de datos (MariaDB darsr_tienda)",
+      "tipo": "Servidor/Datos",
+      "zona": "DMZ (100)",
+      "ip": "200.100.0.3/29",
+      "servicio": "MySQL 3306, SSH 22",
+      "clasif": "Confidencial/Restringida",
+      "resp": "DBA"
+    },
+    {
+      "id": "A-05",
+      "activo": "Datos personales de clientes (tabla clientes)",
+      "tipo": "Información",
+      "zona": "En A-04",
+      "ip": "—",
+      "servicio": "—",
+      "clasif": "Restringida (PII — Ley 21.719)",
+      "resp": "Encargado de datos"
+    },
+    {
+      "id": "A-06",
+      "activo": "Código fuente y configuración de la tienda",
+      "tipo": "Información",
+      "zona": "En A-03",
+      "ip": "—",
+      "servicio": "—",
+      "clasif": "Confidencial",
+      "resp": "Desarrollo"
+    },
+    {
+      "id": "A-07",
+      "activo": "Switch acceso VLAN 10 (Cisco)",
+      "tipo": "Red",
+      "zona": "LAN Usuarios (10)",
+      "ip": "—",
+      "servicio": "Acceso VLAN 10",
+      "clasif": "Interna",
+      "resp": "Administrador de red"
+    },
+    {
+      "id": "A-08",
+      "activo": "Estación de trabajo / auditoría",
+      "tipo": "Cliente",
+      "zona": "LAN Usuarios (10)",
+      "ip": "DHCP",
+      "servicio": "Cliente de red",
+      "clasif": "Interna",
+      "resp": "Usuario / Auditor"
+    },
+    {
+      "id": "A-09",
+      "activo": "Switch 2 acceso VLAN 20 (Cisco)",
+      "tipo": "Red",
+      "zona": "LAN Servidores (20)",
+      "ip": "—",
+      "servicio": "Acceso VLAN 20",
+      "clasif": "Interna",
+      "resp": "Administrador de red"
+    },
+    {
+      "id": "A-10",
+      "activo": "Servidor de archivos (Samba)",
+      "tipo": "Servidor",
+      "zona": "LAN Servidores (20)",
+      "ip": "192.168.20.10/24",
+      "servicio": "SMB 445, SSH 22",
+      "clasif": "Confidencial",
+      "resp": "Administrador de sistemas"
+    },
+    {
+      "id": "A-11",
+      "activo": "Enlace ISP / Internet",
+      "tipo": "Comunicaciones",
+      "zona": "Perímetro (99)",
+      "ip": "IP del proveedor",
+      "servicio": "WAN",
+      "clasif": "Interna",
+      "resp": "Proveedor / Red"
+    }
+  ],
+  "riesgos": [
+    {
+      "n": 1,
+      "activo": "Servidor web / Base de datos",
+      "amenaza": "Inyección de comandos SQL",
+      "vuln": "Entrada $_GET['q'] concatenada directa en la consulta del buscador",
+      "fuente": "web/index.php:3 — OWASP A03:2021 Injection",
+      "just": "P=5: el buscador es público y sin autenticación; la inyección SQL se explota con herramientas automáticas (sqlmap) y los sitios expuestos reciben escaneos automatizados continuos (intentos activos). Fuente: OWASP Top 10:2021 A03 Injection. I=5: permite leer y alterar toda la base con PII (RUT, dirección) → violación de la Ley 21.719 y posible paralización de la tienda.",
+      "p": 5,
+      "i": 5,
+      "opcion": "Mitigar",
+      "control": "A.8.28 Codificación segura; A.8.26 Requisitos de seguridad de las aplicaciones",
+      "accion": "Reescribir consultas con prepared statements (parámetros enlazados)",
+      "pr": 1,
+      "ir": 5,
+      "nuevo": ""
+    },
+    {
+      "n": 2,
+      "activo": "Datos personales de clientes",
+      "amenaza": "Acceso no autorizado / divulgación de PII",
+      "vuln": "Panel de administración sin autenticación",
+      "fuente": "web/admin.php; enlace «Admin» visible en web/header.php — OWASP A01:2021",
+      "just": "P=5: basta abrir /admin.php, que además aparece en el menú del sitio; no requiere ninguna técnica. Fuente: OWASP Top 10:2021 A01 Broken Access Control (categoría n.º 1). I=5: expone nombre, RUT, correo, teléfono y dirección de todos los clientes → violación legal (Ley 21.719).",
+      "p": 5,
+      "i": 5,
+      "opcion": "Mitigar",
+      "control": "A.5.15 Control de acceso; A.8.5 Autenticación segura; A.8.3 Restricción de acceso a la información",
+      "accion": "Autenticación en admin.php (login + sesión), rol admin y bloqueo tras intentos",
+      "pr": 1,
+      "ir": 5,
+      "nuevo": ""
+    },
+    {
+      "n": 3,
+      "activo": "Credenciales BD / Servidor web",
+      "amenaza": "Divulgación de credenciales",
+      "vuln": "Respaldo config.php.bak expuesto en el webroot (directorio backup/ publicado)",
+      "fuente": "web/backup/config.php.bak",
+      "just": "P=4: los nombres backup/ y *.bak están en los diccionarios por defecto de herramientas de descubrimiento (dirb, gobuster) usadas en ataques documentados. Fuente: OWASP WSTG-CONF-04 (archivos de respaldo sin referencia). I=5: entrega usuario y contraseña de una cuenta de BD con ALL PRIVILEGES → compromiso total de los datos.",
+      "p": 4,
+      "i": 5,
+      "opcion": "Mitigar",
+      "control": "A.8.9 Gestión de la configuración; A.8.12 Prevención de fuga de datos",
+      "accion": "Eliminar backup/ del webroot; respaldos fuera del sitio con acceso restringido; deshabilitar listado de directorios",
+      "pr": 1,
+      "ir": 4,
+      "nuevo": ""
+    },
+    {
+      "n": 4,
+      "activo": "Código fuente / Base de datos",
+      "amenaza": "Robo de credenciales",
+      "vuln": "Credenciales embebidas y débiles en código publicado",
+      "fuente": "web/config.php:6 (Tienda2024); repositorio público",
+      "just": "P=4: los secretos en repositorios públicos se detectan con escáneres automáticos (gitleaks, trufflehog) y la contraseña sigue un patrón predecible. Fuente: OWASP A07:2021 / CWE-798 (credenciales embebidas). I=5: da acceso a la base completa con PII.",
+      "p": 4,
+      "i": 5,
+      "opcion": "Mitigar",
+      "control": "A.5.17 Información de autenticación; A.8.4 Acceso al código fuente; A.8.24 Uso de criptografía",
+      "accion": "Secretos fuera del código (variables de entorno / archivo fuera del webroot / AWS Secrets Manager); rotar a contraseña robusta",
+      "pr": 1,
+      "ir": 5,
+      "nuevo": ""
+    },
+    {
+      "n": 5,
+      "activo": "Base de datos",
+      "amenaza": "Escalada de privilegios / movimiento lateral",
+      "vuln": "Usuario de BD con ALL PRIVILEGES sobre todas las bases y acceso desde cualquier host",
+      "fuente": "bd/darsr_tienda.sql:65-66 (GRANT ALL PRIVILEGES ON *.* TO 'tienda'@'%')",
+      "just": "P=4: se explota en cadena con R-01, R-03 y R-04, que entregan la sesión o la contraseña de este usuario. Fuente: CIS Benchmark MariaDB (principio de mínimo privilegio). I=5: ALL ON *.* permite borrar o alterar cualquier base y crear usuarios → operación paralizada.",
+      "p": 4,
+      "i": 5,
+      "opcion": "Mitigar",
+      "control": "A.8.2 Derechos de acceso privilegiado; A.5.18 Derechos de acceso",
+      "accion": "Usuario nuevo con GRANT SELECT,INSERT,UPDATE ON darsr_g13.* TO 'app'@'10.13.1.%' (mínimo privilegio); eliminar 'tienda'@'%'",
+      "pr": 1,
+      "ir": 5,
+      "nuevo": ""
+    },
+    {
+      "n": 6,
+      "activo": "Base de datos",
+      "amenaza": "Acceso directo a la BD desde Internet",
+      "vuln": "BD con PII ubicada en la DMZ y puerto 3306 alcanzable",
+      "fuente": "Especificaciones: DMZ 200.100.0.0/29, BD 200.100.0.3 (VLAN 100)",
+      "just": "P=4: los puertos 3306 expuestos son indexados por buscadores de servicios (Shodan, Censys) y reciben fuerza bruta automatizada. Fuente: CIS Controls v8, control 12 (gestión de la infraestructura de red). I=5: acceso directo a los datos personales.",
+      "p": 4,
+      "i": 5,
+      "opcion": "Mitigar",
+      "control": "A.8.22 Segregación de redes; A.8.20 Seguridad de redes",
+      "accion": "BD en subred privada 10.13.2.0/24 sin IP pública; 3306 solo desde el SG del servidor web",
+      "pr": 1,
+      "ir": 5,
+      "nuevo": ""
+    },
+    {
+      "n": 7,
+      "activo": "Servidor web / PII en tránsito",
+      "amenaza": "Intercepción (MITM) / sniffing",
+      "vuln": "Sin cifrado en tránsito (solo HTTP:80)",
+      "fuente": "Especificaciones de la tienda: protocolo HTTP puerto 80",
+      "just": "P=3: requiere que el atacante esté en el camino de la comunicación (Wi-Fi pública, red del ISP); es una vulnerabilidad conocida, menos frecuente que los ataques automatizados. Fuente: OWASP Top 10:2021 A02 Cryptographic Failures. I=4: datos personales y de compra viajan en claro.",
+      "p": 3,
+      "i": 4,
+      "opcion": "Mitigar",
+      "control": "A.8.24 Uso de criptografía",
+      "accion": "Habilitar HTTPS/TLS (certificado); redirigir 80→443",
+      "pr": 1,
+      "ir": 4,
+      "nuevo": ""
+    },
+    {
+      "n": 8,
+      "activo": "Servidor web",
+      "amenaza": "Reconocimiento / fuga de información",
+      "vuln": "Mensajes de error de BD mostrados al usuario",
+      "fuente": "web/index.php:19; web/config.php:10",
+      "just": "P=3: cualquier búsqueda con una comilla muestra el error SQL en pantalla. Fuente: CWE-209 (mensaje de error con información sensible). I=3: revela estructura de la base e IP interna y facilita otros ataques, pero no expone datos por sí solo.",
+      "p": 3,
+      "i": 3,
+      "opcion": "Mitigar",
+      "control": "A.8.28 Codificación segura",
+      "accion": "Manejo genérico de errores + registro interno (sin exponer detalle)",
+      "pr": 1,
+      "ir": 3,
+      "nuevo": ""
+    },
+    {
+      "n": 9,
+      "activo": "Todos los servidores y equipos",
+      "amenaza": "Acceso no autorizado / fuerza bruta",
+      "vuln": "Credenciales por defecto iguales (cisco/cisco) y SSH expuesto",
+      "fuente": "Especificaciones: «todos los servidores y equipos utilizan usuario cisco y contraseña cisco»",
+      "just": "P=4: las credenciales por defecto están en listas públicas y son lo primero que prueban los bots de fuerza bruta SSH. Fuente: OWASP A07:2021 / CWE-1392 (credenciales por defecto). I=5: control total del router, switches y servidores.",
+      "p": 4,
+      "i": 5,
+      "opcion": "Mitigar",
+      "control": "A.8.5 Autenticación segura; A.5.17 Información de autenticación; A.8.2 Derechos de acceso privilegiado",
+      "accion": "Claves únicas y robustas por equipo; llaves SSH; 22 solo desde IP de administración",
+      "pr": 1,
+      "ir": 5,
+      "nuevo": ""
+    },
+    {
+      "n": 10,
+      "activo": "Infraestructura",
+      "amenaza": "Actividad maliciosa no detectada",
+      "vuln": "Ausencia de registro y monitoreo (logging/auditoría)",
+      "fuente": "No existe logging en la aplicación ni auditoría descrita en las especificaciones",
+      "just": "P=3: sin registros, cualquier intrusión pasa inadvertida. Fuente: OWASP Top 10:2021 A09 Security Logging and Monitoring Failures. I=3: no causa el incidente, pero aumenta el tiempo de detección y su impacto.",
+      "p": 3,
+      "i": 3,
+      "opcion": "Mitigar",
+      "control": "A.8.15 Registro (logging); A.8.16 Actividades de monitoreo",
+      "accion": "Logging de aplicación + CloudTrail en AWS; revisión periódica",
+      "pr": 2,
+      "ir": 3,
+      "nuevo": ""
+    },
+    {
+      "n": 11,
+      "activo": "Cuenta AWS",
+      "amenaza": "Compromiso de la cuenta cloud / cobros indebidos",
+      "vuln": "Cuenta nueva sin MFA, sin usuario IAM y sin alerta de presupuesto",
+      "fuente": "Pauta punto 3 (aseguramiento de la cuenta)",
+      "just": "P=3: las cuentas cloud sin MFA son objetivo frecuente de robo de credenciales. Fuente: CIS AWS Foundations Benchmark (MFA en root, no usar root en el día a día). I=5: control total de la infraestructura y cobros fuera de la capa gratuita.",
+      "p": 3,
+      "i": 5,
+      "opcion": "Mitigar",
+      "control": "A.5.23 Seguridad de la información para el uso de servicios en la nube; A.5.15 Control de acceso",
+      "accion": "MFA en cuenta root, usuario IAM de administración y AWS Budgets con alerta",
+      "pr": 1,
+      "ir": 5,
+      "nuevo": ""
+    },
+    {
+      "n": 12,
+      "activo": "Datos de la base de datos",
+      "amenaza": "Pérdida / corrupción durante la migración",
+      "vuln": "Migración sin respaldo verificado ni plan de rollback",
+      "fuente": "Pauta punto 3 (despliegue de BD desde darsr_tienda.sql)",
+      "just": "P=3: los errores de restauración (charset, claves foráneas, versión del motor) son una falla conocida en migraciones. Fuente: AWS Well-Architected, pilar de fiabilidad (respaldo y recuperación). I=4: pérdida de pedidos y clientes.",
+      "p": 3,
+      "i": 4,
+      "opcion": "Mitigar",
+      "control": "A.8.13 Respaldo de la información; A.5.29 Seguridad de la información durante una disrupción",
+      "accion": "Respaldo verificado del .sql antes de migrar; plan de rollback; validación post-migración",
+      "pr": 1,
+      "ir": 4,
+      "nuevo": ""
+    },
+    {
+      "n": 13,
+      "activo": "Datos en reposo (volúmenes)",
+      "amenaza": "Divulgación de PII en reposo",
+      "vuln": "Volúmenes EBS sin cifrar (configuración por defecto)",
+      "fuente": "Pauta punto 3 (cifrado en reposo)",
+      "just": "P=2: requiere acceso previo a la cuenta o a snapshots compartidos; poco frecuente. Fuente: CIS AWS Foundations Benchmark (cifrado de EBS por defecto). I=5: la PII completa quedaría legible.",
+      "p": 2,
+      "i": 5,
+      "opcion": "Mitigar",
+      "control": "A.8.24 Uso de criptografía",
+      "accion": "Cifrado en reposo de volúmenes EBS y snapshots",
+      "pr": 1,
+      "ir": 5,
+      "nuevo": ""
+    },
+    {
+      "n": 14,
+      "activo": "Datos personales (PII)",
+      "amenaza": "Sanción regulatoria / daño reputacional",
+      "vuln": "Tratamiento de PII sin medidas de seguridad adecuadas",
+      "fuente": "Ley 21.719 de Protección de Datos Personales",
+      "just": "P=3: la Ley 21.719 entra en vigencia en diciembre de 2026 con una Agencia de Protección de Datos que fiscaliza. Fuente: Ley 21.719. I=4: multas y daño reputacional para la empresa.",
+      "p": 3,
+      "i": 4,
+      "opcion": "Mitigar",
+      "control": "A.5.34 Privacidad y protección de la información de identificación personal (PII); A.5.31 Requisitos legales, estatutarios, reglamentarios y contractuales",
+      "accion": "Medidas técnicas y organizativas sobre PII; cifrado y control de acceso",
+      "pr": 1,
+      "ir": 4,
+      "nuevo": ""
+    },
+    {
+      "n": 15,
+      "activo": "Servidor web",
+      "amenaza": "Datos inválidos / inyección por entrada no validada",
+      "vuln": "Falta de validación de entrada en checkout.php (sí hay codificación de salida con h())",
+      "fuente": "web/checkout.php:4-6",
+      "just": "P=2: h() ya mitiga el XSS al mostrar los datos; queda el ingreso de datos basura o malformados (RUT, correo). Fuente: OWASP ASVS v4 V5 (validación de entrada). I=3: afecta la integridad de los datos de clientes.",
+      "p": 2,
+      "i": 3,
+      "opcion": "Mitigar",
+      "control": "A.8.28 Codificación segura",
+      "accion": "Validación de entrada en checkout.php (formato RUT, correo, largo máximo)",
+      "pr": 1,
+      "ir": 3,
+      "nuevo": ""
+    },
+    {
+      "n": 16,
+      "activo": "Servidor web / sesiones de clientes",
+      "amenaza": "Secuestro de sesión / CSRF",
+      "vuln": "Cookie de sesión sin flags Secure, HttpOnly ni SameSite; formulario de compra sin token CSRF",
+      "fuente": "web/config.php:13 (session_start() sin parámetros); web/checkout.php",
+      "just": "P=3: vulnerabilidad conocida y explotable cuando el sitio no usa HTTPS (R-07). Fuente: OWASP Top 10:2021 A01 (CSRF) y OWASP Session Management Cheat Sheet. I=3: permite registrar pedidos a nombre de otro cliente o robar su sesión.",
+      "p": 3,
+      "i": 3,
+      "opcion": "Mitigar",
+      "control": "A.8.28 Codificación segura; A.8.26 Requisitos de seguridad de las aplicaciones",
+      "accion": "session_set_cookie_params (secure, httponly, samesite=Strict) y token CSRF en el checkout",
+      "pr": 1,
+      "ir": 3,
+      "nuevo": ""
+    },
+    {
+      "n": 17,
+      "activo": "Base de datos (productos/pedidos)",
+      "amenaza": "Pérdida de integridad de inventario",
+      "vuln": "El stock se descuenta sin verificar disponibilidad ni usar transacción (puede quedar negativo)",
+      "fuente": "web/checkout.php:14 (UPDATE productos SET stock = stock - $cant)",
+      "just": "P=2: ocurre con compras simultáneas o cantidades altas; falla conocida pero poco frecuente. Fuente: CWE-362 (condición de carrera). I=3: pedidos sin stock real y descuadre del inventario.",
+      "p": 2,
+      "i": 3,
+      "opcion": "Mitigar",
+      "control": "A.8.28 Codificación segura",
+      "accion": "Transacción con verificación de stock (UPDATE … WHERE stock >= cantidad)",
+      "pr": 1,
+      "ir": 2,
+      "nuevo": ""
+    }
+  ],
+  "migracion": {
+    "arquitectura": "VPC 10.13.0.0/16 con subred pública 10.13.1.0/24 (servidor web, EC2 con IP pública detrás de Security Group) y subred privada 10.13.2.0/24 (base de datos, EC2 sin IP pública). Internet Gateway asociado a la subred pública y tablas de enrutamiento: la pública enruta 0.0.0.0/0 al IGW; la privada solo tráfico interno de la VPC. La tienda se despliega desde el repositorio y la base se restaura desde darsr_tienda.sql como darsr_g13.",
+    "responsabilidad": "Modelo de responsabilidad compartida de AWS. AWS es responsable de la seguridad DE la nube (hardware, virtualización, red física, disponibilidad de servicios). El grupo (cliente) es responsable de la seguridad EN la nube: configuración de la VPC y subredes, Security Groups, IAM y MFA, parches del sistema operativo de las EC2, cifrado de datos (EBS/TLS), gestión de credenciales de la aplicación y el endurecimiento de la tienda y la base de datos.",
+    "etapas": [
+      {
+        "etapa": "E1 · Aseguramiento de la cuenta AWS",
+        "desc": "MFA en cuenta root, usuario IAM de administración y AWS Budgets con alerta de presupuesto (capa gratuita).",
+        "estado": "Pendiente",
+        "evidencia": "",
+        "capturas": ""
+      },
+      {
+        "etapa": "E2 · Red (VPC y subredes)",
+        "desc": "VPC 10.13.0.0/16, subred pública 10.13.1.0/24, subred privada 10.13.2.0/24, Internet Gateway y tablas de enrutamiento.",
+        "estado": "Pendiente",
+        "evidencia": "",
+        "capturas": ""
+      },
+      {
+        "etapa": "E3 · Cómputo (EC2)",
+        "desc": "Instancia EC2 del servidor web (subred pública) y EC2 de la base de datos (subred privada), dentro de la capa gratuita.",
+        "estado": "Pendiente",
+        "evidencia": "",
+        "capturas": ""
+      },
+      {
+        "etapa": "E4 · Despliegue de tienda y BD",
+        "desc": "Desplegar la tienda desde el repositorio y restaurar la base desde darsr_tienda.sql como darsr_g13, dejando la tienda operativa y conectada.",
+        "estado": "Pendiente",
+        "evidencia": "",
+        "capturas": ""
+      },
+      {
+        "etapa": "E5 · Controles de seguridad",
+        "desc": "Security Groups de mínimo privilegio (web 80/443 desde Internet y 22 solo IP admin; BD 3306 solo desde SG web), BD sin IP pública, usuario de aplicación con privilegios mínimos, credenciales fuera del código, eliminación de respaldos expuestos, HTTPS, EBS cifrado, login en el panel admin y CloudTrail.",
+        "estado": "Pendiente",
+        "evidencia": "",
+        "capturas": ""
+      },
+      {
+        "etapa": "E6 · Verificación operativa",
+        "desc": "Validar la operatividad extremo a extremo (catálogo, carrito, registro de pedidos y conexión a la base de datos).",
+        "estado": "Pendiente",
+        "evidencia": "",
+        "capturas": ""
+      }
+    ]
+  },
+  "verificacion": [
+    {
+      "prueba": "Operatividad extremo a extremo de la tienda",
+      "metodo": "Navegar catálogo → agregar al carrito → finalizar compra; consultar el pedido nuevo en la tabla pedidos de darsr_g13",
+      "esperado": "Catálogo visible, pedido registrado y presente en la BD",
+      "resultado": "",
+      "estado": "Pendiente",
+      "riesgo": "R-G13-12",
+      "capturas": ""
+    },
+    {
+      "prueba": "Escaneo de puertos al servidor web desde Internet",
+      "metodo": "nmap -Pn -p- <IP pública web>",
+      "esperado": "Solo 80 y 443 abiertos; 22 filtrado salvo desde la IP de administración",
+      "resultado": "",
+      "estado": "Pendiente",
+      "riesgo": "R-G13-09 / R-G13-07",
+      "capturas": ""
+    },
+    {
+      "prueba": "Alcance de la base de datos desde Internet",
+      "metodo": "nmap -Pn -p 3306,22 <IP BD> desde fuera de la VPC; revisar que la EC2 de BD no tenga IP pública",
+      "esperado": "Sin IP pública; 3306 inalcanzable desde Internet",
+      "resultado": "",
+      "estado": "Pendiente",
+      "riesgo": "R-G13-06",
+      "capturas": ""
+    },
+    {
+      "prueba": "Inyección SQL en el buscador",
+      "metodo": "Buscar  ' OR '1'='1  y ejecutar sqlmap -u \"https://<sitio>/index.php?q=a\"",
+      "esperado": "Sin resultados anómalos; sqlmap no encuentra parámetros inyectables",
+      "resultado": "",
+      "estado": "Pendiente",
+      "riesgo": "R-G13-01",
+      "capturas": ""
+    },
+    {
+      "prueba": "Acceso al panel de administración sin sesión",
+      "metodo": "curl -I https://<sitio>/admin.php",
+      "esperado": "Redirección al login (302) o 401/403; sin datos de clientes",
+      "resultado": "",
+      "estado": "Pendiente",
+      "riesgo": "R-G13-02 / R-G13-14",
+      "capturas": ""
+    },
+    {
+      "prueba": "Respaldo expuesto en el sitio",
+      "metodo": "curl -I https://<sitio>/backup/config.php.bak",
+      "esperado": "404 (respaldo eliminado)",
+      "resultado": "",
+      "estado": "Pendiente",
+      "riesgo": "R-G13-03",
+      "capturas": ""
+    },
+    {
+      "prueba": "Credenciales fuera del código publicado",
+      "metodo": "grep -rn \"DB_PASS\" en el repositorio y en /var/www/html; gitleaks detect",
+      "esperado": "Sin contraseñas en el código; se leen desde variables de entorno o archivo fuera del webroot",
+      "resultado": "",
+      "estado": "Pendiente",
+      "riesgo": "R-G13-04",
+      "capturas": ""
+    },
+    {
+      "prueba": "Privilegios del usuario de aplicación",
+      "metodo": "SHOW GRANTS FOR 'app'@'10.13.1.%'; SELECT user,host FROM mysql.user;",
+      "esperado": "Solo SELECT/INSERT/UPDATE sobre darsr_g13.*; no existe 'tienda'@'%'",
+      "resultado": "",
+      "estado": "Pendiente",
+      "riesgo": "R-G13-05",
+      "capturas": ""
+    },
+    {
+      "prueba": "Mensajes de error",
+      "metodo": "Buscar un texto con comilla simple y detener la BD por un momento",
+      "esperado": "Mensaje genérico, sin detalle SQL ni IP interna",
+      "resultado": "",
+      "estado": "Pendiente",
+      "riesgo": "R-G13-08",
+      "capturas": ""
+    },
+    {
+      "prueba": "Cifrado en tránsito (HTTPS)",
+      "metodo": "curl -I http://<sitio> y openssl s_client -connect <sitio>:443",
+      "esperado": "80 redirige a 443; certificado válido; TLS 1.2 o superior",
+      "resultado": "",
+      "estado": "Pendiente",
+      "riesgo": "R-G13-07 / R-G13-14",
+      "capturas": ""
+    },
+    {
+      "prueba": "Cifrado en reposo (EBS)",
+      "metodo": "aws ec2 describe-volumes --query \"Volumes[].Encrypted\"",
+      "esperado": "Todos los volúmenes con Encrypted = true",
+      "resultado": "",
+      "estado": "Pendiente",
+      "riesgo": "R-G13-13 / R-G13-14",
+      "capturas": ""
+    },
+    {
+      "prueba": "Registro de actividad (CloudTrail)",
+      "metodo": "aws cloudtrail describe-trails y get-trail-status",
+      "esperado": "Trail activo registrando eventos de la cuenta",
+      "resultado": "",
+      "estado": "Pendiente",
+      "riesgo": "R-G13-10",
+      "capturas": ""
+    },
+    {
+      "prueba": "Aseguramiento de la cuenta AWS",
+      "metodo": "Consola IAM (MFA root, usuario IAM) y AWS Budgets",
+      "esperado": "MFA activo en root, usuario IAM de administración y presupuesto con alerta",
+      "resultado": "",
+      "estado": "Pendiente",
+      "riesgo": "R-G13-11",
+      "capturas": ""
+    },
+    {
+      "prueba": "Cookies de sesión y CSRF",
+      "metodo": "Revisar Set-Cookie (curl -I) y enviar el checkout sin token",
+      "esperado": "Cookie con Secure, HttpOnly y SameSite; pedido rechazado sin token",
+      "resultado": "",
+      "estado": "Pendiente",
+      "riesgo": "R-G13-16",
+      "capturas": ""
+    },
+    {
+      "prueba": "Validación de entrada y stock",
+      "metodo": "Enviar checkout con RUT/correo inválidos y con cantidad mayor al stock",
+      "esperado": "Datos rechazados; el stock no queda negativo",
+      "resultado": "",
+      "estado": "Pendiente",
+      "riesgo": "R-G13-15 / R-G13-17",
+      "capturas": ""
+    }
+  ],
+  "politica": {
+    "estructura": [
+      {
+        "elemento": "Objetivo",
+        "contenido": "Proteger la confidencialidad, integridad y disponibilidad de la información de TecnoNorte, en especial los datos personales de sus clientes, durante la operación on premise, la migración y la operación en AWS."
+      },
+      {
+        "elemento": "Alcance",
+        "contenido": "Toda la infraestructura on premise (router, switches, servidor web, base de datos, servidor de archivos y estaciones) y on cloud (cuenta AWS, VPC, EC2, volúmenes) incluida en el SGSI, y todas las personas que la administran o usan."
+      },
+      {
+        "elemento": "Roles y responsabilidades",
+        "contenido": "Dirección: aprueba la política y asigna recursos. Encargado de seguridad: gestiona el SGSI, la matriz de riesgos y los incidentes. Administradores de red y sistemas: operan los controles técnicos. Desarrollo: aplica codificación segura. Encargado de datos personales: vela por el cumplimiento de la Ley 21.719. Usuarios: cumplen la política y reportan incidentes."
+      },
+      {
+        "elemento": "Marco normativo",
+        "contenido": "ISO/IEC 27001:2022 (SGSI y Anexo A), ISO/IEC 27002:2022 (guía de implementación de controles), NIST CSF 2.0 (funciones Gobernar, Identificar, Proteger, Detectar, Responder y Recuperar), Ley 21.663 Marco de Ciberseguridad y Ley 21.719 de Protección de Datos Personales."
+      },
+      {
+        "elemento": "Lineamientos",
+        "contenido": "1) Control de acceso y mínimo privilegio (ISO A.5.15, A.8.2; NIST PR.AA). 2) Autenticación robusta y gestión de secretos fuera del código (A.5.17, A.8.5; PR.AA). 3) Segregación de redes y exposición mínima de servicios (A.8.20, A.8.22; PR.IR). 4) Cifrado en tránsito y en reposo (A.8.24; PR.DS). 5) Desarrollo y configuración seguros (A.8.9, A.8.28; PR.PS). 6) Registro y monitoreo (A.8.15, A.8.16; DE.CM). 7) Respaldo y continuidad (A.8.13, A.5.29; RC.RP). 8) Protección de datos personales (A.5.34; Ley 21.719). 9) Gestión y reporte de incidentes (A.5.24–A.5.26; RS.MA; Ley 21.663)."
+      },
+      {
+        "elemento": "Sanciones",
+        "contenido": "El incumplimiento se sanciona según el reglamento interno de orden, higiene y seguridad (A.6.4 Proceso disciplinario), sin perjuicio de las responsabilidades legales que establecen la Ley 21.719 y la Ley 21.663."
+      },
+      {
+        "elemento": "Ciclo de revisión",
+        "contenido": "Revisión anual por la dirección, o antes ante cambios significativos (por ejemplo, una nueva migración), incidentes graves o cambios normativos; la matriz de riesgos se actualiza en cada revisión (ISO 27001 cláusulas 9.3 y 10)."
+      }
+    ],
+    "onpremise": "Política específica on premise: endurecimiento de servidores y equipos de red; credenciales únicas y robustas por equipo (fin de cisco/cisco) y SSH solo desde la red de administración; base de datos fuera de la DMZ y segregación por VLAN; control de acceso al panel de administración; codificación segura (consultas parametrizadas, validación de entrada, manejo genérico de errores, sesiones seguras); eliminación de respaldos publicados y secretos fuera del código; registro local de eventos. Mitiga: R-G13-01, R-G13-02, R-G13-03, R-G13-04, R-G13-05, R-G13-06, R-G13-08, R-G13-09, R-G13-10, R-G13-15, R-G13-16, R-G13-17.",
+    "oncloud": "Política específica on cloud (AWS): cuenta asegurada (MFA en root, usuario IAM, AWS Budgets); Security Groups e IAM de mínimo privilegio; base de datos en subred privada sin IP pública; cifrado en tránsito (HTTPS/TLS) y en reposo (EBS); secretos fuera del código; respaldo verificado y plan de rollback antes de migrar; CloudTrail activo; protección de datos personales según la Ley 21.719. Mitiga: R-G13-04, R-G13-05, R-G13-06, R-G13-07, R-G13-10, R-G13-11, R-G13-12, R-G13-13, R-G13-14."
+  }
+}
