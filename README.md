@@ -29,7 +29,7 @@ Diseño de Arquitectura de Redes Seguras · INACAP La Serena · Docente: Daniel 
 | 🌐 **Sistema publicado** | https://darsr-grupo13.pages.dev |
 | 🛒 **Tienda migrada en AWS** | https://44.220.15.124 — certificado autofirmado: *Avanzado → Continuar* |
 | 📄 **Documento técnico (PDF)** | [`informe-y-defensa/DARSR_G13_documento_tecnico.pdf`](informe-y-defensa/DARSR_G13_documento_tecnico.pdf) |
-| 🎤 **Guion de la defensa** | [`informe-y-defensa/guion-defensa.md`](informe-y-defensa/guion-defensa.md) |
+| 🎤 **Guion de la defensa** | [PDF](informe-y-defensa/guion-defensa.pdf) · [texto](informe-y-defensa/guion-defensa.md) |
 | ✅ **Checklist contra la pauta** | [`informe-y-defensa/checklist-pauta.md`](informe-y-defensa/checklist-pauta.md) |
 | 🗂️ **Datos del proyecto** | [`data/proyecto-grupo13.json`](data/proyecto-grupo13.json) |
 
