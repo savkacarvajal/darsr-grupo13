@@ -2,3 +2,8 @@ infra/aws/salida.env
 infra/aws/trail.err
 infra/aws/*.txt
 .wrangler/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
