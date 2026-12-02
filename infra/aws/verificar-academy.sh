@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Prueba qué controles de aseguramiento de cuenta permite AWS Academy Learner Lab (pauta punto 3).
 # No deja nada creado: lo que logra crear lo borra al tiro. Sacar captura de la salida como evidencia.
+set -uo pipefail
 REGION="${AWS_REGION:-us-east-1}"
 CUENTA=$(aws sts get-caller-identity --query Account --output text)
 echo "== Identidad con la que trabaja el lab"
