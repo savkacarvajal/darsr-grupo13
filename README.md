@@ -192,6 +192,7 @@ Salidas completas y capturas en [`evidencias/`](evidencias/).
 ## 🚀 Despliegue
 
 ### Infraestructura AWS (AWS Academy Learner Lab, `us-east-1`)
+Requiere `aws` CLI configurado y `bash` ≥ 4 (CloudShell ya los trae).
 
 Se ejecuta con la AWS CLI desde el equipo de administración o desde CloudShell:
 
