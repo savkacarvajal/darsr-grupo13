@@ -94,10 +94,10 @@ flowchart LR
 | # | Módulo | Qué hace |
 |:-:|---|---|
 | ① | **Resumen** | Indicadores automáticos: activos, riesgos por nivel, controles, avance, pruebas y riesgos sobre el criterio |
-| ② | **Alcance** | Alcance del SGSI, objetivos de la migración y criterio de aceptación del riesgo |
+| ② | **Alcance** | Alcance del SGSI, objetivos, criterio de aceptación, actores del proyecto y matriz RACI |
 | ③ | **Especificaciones** | Zonas, equipos, tienda y base de datos del caso, con la falencia de cada componente |
 | ④ | **Inventario** | Activos con tipo, zona, IP, servicio, clasificación y responsable |
-| ⑤ | **Identificación** | Amenazas y vulnerabilidades por activo, con evidencia (archivo y línea) |
+| ⑤ | **Identificación** | Actores de amenaza y amenazas y vulnerabilidades por activo, con evidencia (archivo y línea) |
 | ⑥ | **Matriz** | R = P × I, justificación de P e I con fuente, priorización y matriz de calor 5×5 |
 | ⑦ | **Tratamiento** | Controles del catálogo completo del Anexo A ISO/IEC 27001:2022 (93) y residual esperado |
 | ⑧ | **Migración** | Etapas con estado, arquitectura AWS, responsabilidad compartida y evidencias |
@@ -229,6 +229,8 @@ La actividad práctica (matriz de riesgos de CoopAndes Digital) pedía un `index
 
 - De una matriz a **11 módulos** de un SGSI aplicados al caso **TecnoNorte**.
 - **Especificaciones del caso** cargadas en el sistema, con la falencia de cada componente.
+- **Actores del proyecto** (14 roles, integrante asignado, activos a cargo calculados desde el inventario) y **matriz RACI** por etapa de migración con validación automática (un A y al menos un R por etapa).
+- **Actores de amenaza** (6) asignados a cada riesgo, con número de riesgos y R inherente máximo calculados.
 - **Justificación obligatoria de P e I** con fuente (OWASP, CWE, CIS, AWS, Ley 21.719).
 - **Priorización automática** (R, luego impacto, luego probabilidad) y acción por nivel.
 - **Catálogo completo del Anexo A** ISO/IEC 27001:2022 (93 controles) con selección múltiple.

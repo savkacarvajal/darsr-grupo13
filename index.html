@@ -250,7 +250,11 @@ const CATALOGO = CATALOGO_TXT.split('\n').map(l=>{const [c,n]=l.split('|');retur
 const CAT_POR_COD = Object.fromEntries(CATALOGO.map(c=>[c.cod,c]));
 
 /* ============================ DATOS DEL CASO ============================ */
-function datosPorDefecto(){ return {
+/* Actores de amenaza asociados a cada riesgo (por número correlativo) */
+const AMENAZA_POR_RIESGO={1:["AA-01","AA-02"],2:["AA-01","AA-02","AA-06"],3:["AA-02","AA-01"],4:["AA-02","AA-01","AA-03"],5:["AA-01","AA-03"],
+  6:["AA-02","AA-01"],7:["AA-05"],8:["AA-01","AA-02"],9:["AA-02","AA-03","AA-01"],10:["AA-03","AA-01","AA-04"],11:["AA-01","AA-04"],
+  12:["AA-04"],13:["AA-03","AA-01"],14:["AA-01","AA-04"],15:["AA-06","AA-02"],16:["AA-05","AA-01"],17:["AA-06","AA-04"]};
+function datosPorDefecto(){ const d={
   grupo:"13",
   integrantes:"Savka Carvajal · Carlos Villarroel · Esteban Ardiles",
   fecha:"2026-11-29",
@@ -261,6 +265,32 @@ function datosPorDefecto(){ return {
     objetivos:"1) Preservar confidencialidad, integridad y disponibilidad de la tienda y de los datos personales durante y después de la migración. 2) Eliminar las falencias detectadas en la arquitectura, la aplicación y la base de datos on premise. 3) Aplicar mínimo privilegio, segregación de redes y cifrado (tránsito y reposo) en AWS. 4) Cumplir el marco normativo (ISO 27001/27002:2022, NIST CSF 2.0, Ley 21.663 y Ley 21.719).",
     criterio:"Aceptable: riesgo residual ≤ 9 (niveles Bajo y Medio), se acepta con monitoreo. No aceptable: riesgo Alto (10–16) y Crítico (17–25), con obligación de tratar hasta reducir el riesgo residual a ≤ 9 (objetivo deseable ≤ 6). Todo riesgo que tras el tratamiento permanezca > 9 debe justificar un nuevo tratamiento o una aceptación formal documentada por la dirección."
   },
+  /* Actores del proyecto: roles, responsabilidades y RACI por etapa de migración (E1..E6) */
+  actores:[
+    {id:"AC-01",actor:"Dirección / Gerencia de TecnoNorte",ambito:"TecnoNorte",persona:"",resp:"Aprueba la política y el alcance del SGSI, asigna recursos y acepta formalmente el riesgo residual (ISO 27001 cl. 5.1 y 6.1.3).",raci:["A","I","I","I","I","A"]},
+    {id:"AC-02",actor:"Encargado de seguridad y analista de riesgos (auditor)",ambito:"Equipo del proyecto",persona:"Carlos Villarroel",resp:"Gestiona el SGSI y la matriz de riesgos, define el criterio de aceptación, ejecuta las pruebas de verificación y recalcula el riesgo residual. Punto de contacto ante incidentes (Ley 21.663).",raci:["C","A","A","A","A","R"]},
+    {id:"AC-03",actor:"Arquitecta cloud / administradora AWS",ambito:"Equipo del proyecto",persona:"Savka Carvajal",resp:"Diseña y despliega la arquitectura en AWS (CloudFormation), asegura la cuenta, configura VPC, Security Groups, EC2, cifrado y CloudTrail, y registra las evidencias de la migración.",raci:["R","R","R","R","R","C"]},
+    {id:"AC-04",actor:"Desarrollador del sistema SGSI y redactor de la política",ambito:"Equipo del proyecto",persona:"Esteban Ardiles",resp:"Mantiene el sistema web de gestión (módulos, cálculos, PDF), la política general y las políticas específicas con su trazabilidad a los riesgos.",raci:["I","I","I","I","C","R"]},
+    {id:"AC-05",actor:"Administrador de red",ambito:"TecnoNorte",persona:"",resp:"Opera router y switches Cisco, VLAN, NAT y DHCP; cambia las credenciales por defecto y restringe SSH a la red de administración.",raci:["","C","","","C",""]},
+    {id:"AC-06",actor:"Administrador de sistemas",ambito:"TecnoNorte",persona:"",resp:"Opera los servidores web y de archivos (on premise) y las EC2 (on cloud): parches, endurecimiento y respaldos.",raci:["","","C","C","C",""]},
+    {id:"AC-07",actor:"DBA (administrador de base de datos)",ambito:"TecnoNorte",persona:"",resp:"Administra MariaDB: respaldo verificado antes de migrar, restauración como darsr_g13 y usuario de aplicación con mínimo privilegio.",raci:["","","","C","C",""]},
+    {id:"AC-08",actor:"Desarrollo de la tienda",ambito:"TecnoNorte",persona:"",resp:"Corrige el código de la tienda (consultas parametrizadas, login del panel, validación, CSRF, secretos fuera del código).",raci:["","","","C","R",""]},
+    {id:"AC-09",actor:"Encargado de datos personales (DPO)",ambito:"TecnoNorte",persona:"",resp:"Vela por el cumplimiento de la Ley 21.719 en el tratamiento de los datos de clientes y gestiona las notificaciones de brechas a la Agencia.",raci:["","","","I","C","I"]},
+    {id:"AC-10",actor:"Usuarios internos (personal)",ambito:"TecnoNorte",persona:"",resp:"Cumplen la política de seguridad, usan las estaciones de la LAN y reportan incidentes.",raci:["","","","","",""]},
+    {id:"AC-11",actor:"Clientes de la tienda",ambito:"Externo",persona:"",resp:"Titulares de los datos personales (nombre, RUT, correo, teléfono, dirección); usan la tienda y ejercen sus derechos según la Ley 21.719.",raci:["","","","","",""]},
+    {id:"AC-12",actor:"Proveedor cloud (AWS)",ambito:"Proveedor",persona:"",resp:"Responsable de la seguridad DE la nube (centros de datos, hardware, virtualización, red física) según el modelo de responsabilidad compartida.",raci:["","","","","",""]},
+    {id:"AC-13",actor:"Proveedor ISP (enlace a Internet)",ambito:"Proveedor",persona:"",resp:"Provee el enlace WAN on premise (VLAN 99) y su disponibilidad.",raci:["","","","","",""]},
+    {id:"AC-14",actor:"Reguladores (ANCI y Agencia de Protección de Datos Personales)",ambito:"Externo",persona:"",resp:"Fiscalizan el cumplimiento de la Ley 21.663 (reporte de incidentes) y de la Ley 21.719 (protección de datos personales).",raci:["","","","","",""]}
+  ],
+  /* Actores de amenaza (quién puede materializar los riesgos) */
+  agentes:[
+    {id:"AA-01",actor:"Ciberdelincuente externo",tipo:"Externo",motivacion:"Económica: robo y venta de datos personales, extorsión o ransomware.",capacidad:"Alta"},
+    {id:"AA-02",actor:"Bots y escáneres automatizados",tipo:"Externo",motivacion:"Oportunista: buscan masivamente servicios expuestos, credenciales por defecto, archivos de respaldo e inyecciones (Shodan, sqlmap, fuerza bruta SSH).",capacidad:"Media"},
+    {id:"AA-03",actor:"Insider malicioso (empleado o ex empleado)",tipo:"Interno",motivacion:"Venganza o lucro, aprovechando accesos y credenciales compartidas (cisco/cisco).",capacidad:"Media"},
+    {id:"AA-04",actor:"Error humano (administradores, desarrollo, usuarios)",tipo:"Interno (no intencional)",motivacion:"Sin intención: errores de configuración, de migración o de manejo de datos.",capacidad:"Baja"},
+    {id:"AA-05",actor:"Atacante en el camino de la red (MITM)",tipo:"Externo",motivacion:"Interceptar credenciales y datos en tránsito (Wi-Fi pública, red del ISP).",capacidad:"Media"},
+    {id:"AA-06",actor:"Cliente malintencionado de la tienda",tipo:"Externo",motivacion:"Fraude: manipular pedidos, stock o formularios del checkout.",capacidad:"Baja"}
+  ],
   especificaciones:{
     zonas:[
       {zona:"Internet / ISP",segmento:"Enlace WAN del proveedor",vlan:"99",proposito:"Salida a Internet del router de borde."},
@@ -313,7 +343,7 @@ function datosPorDefecto(){ return {
     {id:"A-08",activo:"Estación de trabajo / auditoría",tipo:"Cliente",zona:"LAN Usuarios (10)",ip:"DHCP",servicio:"Cliente de red",clasif:"Interna",resp:"Usuario / Auditor"},
     {id:"A-09",activo:"Switch 2 acceso VLAN 20 (Cisco)",tipo:"Red",zona:"LAN Servidores (20)",ip:"—",servicio:"Acceso VLAN 20",clasif:"Interna",resp:"Administrador de red"},
     {id:"A-10",activo:"Servidor de archivos (Samba)",tipo:"Servidor",zona:"LAN Servidores (20)",ip:"192.168.20.10/24",servicio:"SMB 445, SSH 22",clasif:"Confidencial",resp:"Administrador de sistemas"},
-    {id:"A-11",activo:"Enlace ISP / Internet",tipo:"Comunicaciones",zona:"Perímetro (99)",ip:"IP del proveedor",servicio:"WAN",clasif:"Interna",resp:"Proveedor / Red"}
+    {id:"A-11",activo:"Enlace ISP / Internet",tipo:"Comunicaciones",zona:"Perímetro (99)",ip:"IP del proveedor",servicio:"WAN",clasif:"Interna",resp:"Proveedor ISP / Administrador de red"}
   ],
   riesgos:[
     {n:1,activo:"Servidor web / Base de datos",amenaza:"Inyección de comandos SQL",vuln:"Entrada $_GET['q'] concatenada directa en la consulta del buscador",fuente:"web/index.php:3 — OWASP A03:2021 Injection",
@@ -401,7 +431,7 @@ function datosPorDefecto(){ return {
     estructura:[
       {elemento:"Objetivo",contenido:"Proteger la confidencialidad, integridad y disponibilidad de la información de TecnoNorte, en especial los datos personales de sus clientes, durante la operación on premise, la migración y la operación en AWS."},
       {elemento:"Alcance",contenido:"Toda la infraestructura on premise (router, switches, servidor web, base de datos, servidor de archivos y estaciones) y on cloud (cuenta AWS, VPC, EC2, volúmenes) incluida en el SGSI, y todas las personas que la administran o usan."},
-      {elemento:"Roles y responsabilidades",contenido:"Dirección: aprueba la política y asigna recursos. Encargado de seguridad: gestiona el SGSI, la matriz de riesgos y los incidentes. Administradores de red y sistemas: operan los controles técnicos. Desarrollo: aplica codificación segura. Encargado de datos personales: vela por el cumplimiento de la Ley 21.719. Usuarios: cumplen la política y reportan incidentes."},
+      {elemento:"Roles y responsabilidades",contenido:"Dirección: aprueba la política y asigna recursos. Encargado de seguridad: gestiona el SGSI, la matriz de riesgos y los incidentes. Administradores de red y sistemas: operan los controles técnicos. Desarrollo: aplica codificación segura. Encargado de datos personales: vela por el cumplimiento de la Ley 21.719. Usuarios: cumplen la política y reportan incidentes. El detalle de cada actor, el integrante asignado y la matriz RACI por etapa están en el módulo Alcance (secciones 2.1 y 2.2 del documento)."},
       {elemento:"Marco normativo",contenido:"ISO/IEC 27001:2022 (SGSI y Anexo A), ISO/IEC 27002:2022 (guía de implementación de controles), NIST CSF 2.0 (funciones Gobernar, Identificar, Proteger, Detectar, Responder y Recuperar), Ley 21.663 Marco de Ciberseguridad y Ley 21.719 de Protección de Datos Personales."},
       {elemento:"Lineamientos",contenido:"1) Control de acceso y mínimo privilegio (ISO A.5.15, A.8.2; NIST PR.AA). 2) Autenticación robusta y gestión de secretos fuera del código (A.5.17, A.8.5; PR.AA). 3) Segregación de redes y exposición mínima de servicios (A.8.20, A.8.22; PR.IR). 4) Cifrado en tránsito y en reposo (A.8.24; PR.DS). 5) Desarrollo y configuración seguros (A.8.9, A.8.28; PR.PS). 6) Registro y monitoreo (A.8.15, A.8.16; DE.CM). 7) Respaldo y continuidad (A.8.13, A.5.29; RC.RP). 8) Protección de datos personales (A.5.34; Ley 21.719). 9) Gestión y reporte de incidentes (A.5.24–A.5.26; RS.MA; Ley 21.663)."},
       {elemento:"Sanciones",contenido:"El incumplimiento se sanciona según el reglamento interno de orden, higiene y seguridad (A.6.4 Proceso disciplinario), sin perjuicio de las responsabilidades legales que establecen la Ley 21.719 y la Ley 21.663."},
@@ -411,6 +441,8 @@ function datosPorDefecto(){ return {
     oncloud:"Política específica on cloud (AWS): cuenta asegurada (MFA en root, usuario IAM, AWS Budgets); Security Groups e IAM de mínimo privilegio; base de datos en subred privada sin IP pública; cifrado en tránsito (HTTPS/TLS) y en reposo (EBS); secretos fuera del código; respaldo verificado y plan de rollback antes de migrar; CloudTrail activo; protección de datos personales según la Ley 21.719. Mitiga: R-G13-04, R-G13-05, R-G13-06, R-G13-07, R-G13-10, R-G13-11, R-G13-12, R-G13-13, R-G13-14."
   }
   };
+  d.riesgos.forEach(r=>{ r.actores=(AMENAZA_POR_RIESGO[r.n]||[]).slice(); });
+  return d;
 }
 
 /* ============================ ESTADO ============================ */
@@ -418,7 +450,9 @@ function normalizar(d){
   const def=datosPorDefecto();
   for(const k of Object.keys(def)) if(d[k]===undefined) d[k]=def[k];
   for(const k of ['zonas','equipos','tienda','bd']) if(!d.especificaciones[k]) d.especificaciones[k]=def.especificaciones[k];
-  d.riesgos.forEach(r=>{ if(r.just===undefined) r.just=""; if(r.nuevo===undefined) r.nuevo=""; });
+  d.riesgos.forEach(r=>{ if(r.just===undefined) r.just=""; if(r.nuevo===undefined) r.nuevo="";
+    if(!Array.isArray(r.actores)) r.actores=(AMENAZA_POR_RIESGO[r.n]||[]).slice(); });
+  d.actores.forEach(a=>{ if(!Array.isArray(a.raci)) a.raci=[]; });
   d.migracion.etapas.forEach(e=>{ if(e.capturas===undefined) e.capturas=""; });
   d.verificacion.forEach(v=>{ for(const k of ['metodo','esperado','resultado','capturas']) if(v[k]===undefined) v[k]=""; if(!v.estado) v.estado="Pendiente"; });
   if(!d.politica.estructura){
@@ -458,6 +492,19 @@ function controlesDistintos(){ const s=new Set(); D.riesgos.forEach(r=>codigosCo
 function controlesVerificados(){ const s=new Set(); D.riesgos.filter(r=>estadoVerif(r).txt==="Verificado").forEach(r=>codigosControl(r.control).forEach(c=>s.add(c))); return s; }
 function sinJustificar(){ return D.riesgos.filter(r=>!String(r.just||'').trim()); }
 function riesgosSinPolitica(){ const s=new Set([...numsEn(D.politica.onpremise),...numsEn(D.politica.oncloud)]); return D.riesgos.filter(r=>!s.has(r.n)); }
+/* ---- Actores: cálculos ---- */
+const normTxt=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+/* Activos del inventario cuyo «Responsable» corresponde al actor */
+function activosACargo(ac){ const n=normTxt(ac.actor);
+  return D.inventario.filter(a=>String(a.resp||'').split('/').map(normTxt).filter(p=>p.length>2).some(p=>n.includes(p))); }
+function codEtapa(e,k){ return (String(e.etapa||'').match(/^E\d+/)||['E'+(k+1)])[0]; }
+/* Validación RACI: cada etapa con exactamente un A y al menos un R */
+function raciProblemas(){ return D.migracion.etapas.map((e,k)=>{ const col=D.actores.map(a=>a.raci[k]||'');
+    const nA=col.filter(x=>x==='A').length, nR=col.filter(x=>x==='R').length;
+    return (nA!==1||nR<1)?`${codEtapa(e,k)} (${nA} A, ${nR} R)`:null; }).filter(Boolean); }
+function riesgosDeAgente(id){ return D.riesgos.filter(r=>(r.actores||[]).includes(id)); }
+function riesgosSinAgente(){ return D.riesgos.filter(r=>!(r.actores||[]).length); }
+function nombreAgente(id){ const a=D.agentes.find(x=>x.id===id); return a?a.actor:id; }
 function capturasHTML(txt){ const urls=String(txt||'').split(/\s*\n\s*/).map(x=>x.trim()).filter(Boolean);
   if(!urls.length) return ''; return `<div class="caps">${urls.map(u=>/\.(png|jpe?g|gif|webp)$/i.test(u)?`<a href="${esc(u)}" target="_blank"><img src="${esc(u)}" alt="${esc(u)}"></a>`:`<a href="${esc(u)}" target="_blank">${esc(u)}</a>`).join('')}</div>`; }
 
@@ -546,6 +593,8 @@ function rResumen(){
       <div style="margin-top:14px"><div class="l muted">Avance de la migración (${hechas} de ${etapas.length} etapas completadas)</div><progress value="${avance}" max="100"></progress></div>
       ${sj.length?`<div class="aviso">⚠ Riesgos sin justificación de P e I con fuente de datos (módulo Matriz): ${sj.map(ridFull).join(', ')}.</div>`:''}
       ${sp.length?`<div class="aviso">⚠ Riesgos no referenciados por ninguna política específica: ${sp.map(ridFull).join(', ')}.</div>`:''}
+      ${riesgosSinAgente().length?`<div class="aviso">⚠ Riesgos sin actor de amenaza (módulo Identificación): ${riesgosSinAgente().map(ridFull).join(', ')}.</div>`:''}
+      ${raciProblemas().length?`<div class="aviso">⚠ Matriz RACI incompleta en (módulo Alcance): ${raciProblemas().join(', ')}.</div>`:''}
     </div>`;
 }
 
@@ -567,8 +616,35 @@ function rAlcance(){
       <label class="f"><span>Alcance del SGSI</span><textarea oninput="D.alcance.descripcion=this.value" onchange="guardar()">${esc(a.descripcion)}</textarea></label>
       <label class="f"><span>Objetivos de la migración</span><textarea oninput="D.alcance.objetivos=this.value" onchange="guardar()">${esc(a.objetivos)}</textarea></label>
       <label class="f"><span>Criterio de aceptación del riesgo</span><textarea oninput="D.alcance.criterio=this.value" onchange="guardar()">${esc(a.criterio)}</textarea></label>
+    </div>
+    ${actoresPanelHTML()}`;
+}
+function actoresPanelHTML(){
+  const et=D.migracion.etapas, rp=raciProblemas();
+  const filas=D.actores.map((ac,ix)=>{ const ac2=activosACargo(ac);
+    return `<tr>
+    <td class="id"><strong>${esc(ac.id)}</strong></td>
+    <td style="min-width:170px"><input value="${esc(ac.actor)}" oninput="D.actores[${ix}].actor=this.value" onchange="render()"></td>
+    <td style="width:140px"><select onchange="D.actores[${ix}].ambito=this.value;guardar()">${["Equipo del proyecto","TecnoNorte","Proveedor","Externo"].map(o=>`<option ${ac.ambito===o?'selected':''}>${o}</option>`).join('')}</select></td>
+    <td style="width:140px"><input value="${esc(ac.persona)}" placeholder="—" oninput="D.actores[${ix}].persona=this.value" onchange="guardar()"></td>
+    <td style="min-width:260px"><textarea style="min-height:48px" oninput="D.actores[${ix}].resp=this.value" onchange="guardar()">${esc(ac.resp)}</textarea></td>
+    <td style="min-width:90px">${ac2.length?ac2.map(a=>`<span class="pill">${esc(a.id)}</span>`).join(' '):'<span class="muted">—</span>'}</td>
+    <td class="cell-del"><button class="danger mini" onclick="delActor(${ix})">✕</button></td></tr>`;}).join('');
+  const raci=D.actores.map((ac,ix)=>`<tr><td class="id"><strong>${esc(ac.id)}</strong></td><td>${esc(ac.actor)}</td>
+    ${et.map((e,k)=>`<td style="width:62px"><select onchange="D.actores[${ix}].raci[${k}]=this.value;render()">${["","R","A","C","I"].map(o=>`<option ${(ac.raci[k]||'')===o?'selected':''}>${o}</option>`).join('')}</select></td>`).join('')}</tr>`).join('');
+  return `<div class="panel">
+      <h2 class="titulo">Actores del proyecto, roles y responsabilidades</h2>
+      <p class="muted">Partes interesadas del SGSI (ISO/IEC 27001:2022 cláusulas 4.2 y 5.3; control A.5.2): equipo del proyecto, roles de TecnoNorte, proveedores y externos. La columna «Activos a cargo» se calcula desde el campo «Responsable» del inventario.</p>
+      <div class="scroll"><table><thead><tr><th>ID</th><th>Actor / rol</th><th>Ámbito</th><th>Integrante</th><th>Responsabilidades</th><th>Activos a cargo</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>
+      <div class="addbar"><button onclick="addActor()">＋ Agregar actor</button></div>
+      <h3 style="margin-top:18px">Matriz RACI por etapa de migración</h3>
+      <p class="muted">R = responsable de ejecutar · A = aprueba y rinde cuentas (uno por etapa) · C = consultado · I = informado. ${et.map((e,k)=>`<strong>${codEtapa(e,k)}</strong> ${esc(String(e.etapa).replace(/^E\d+\s*·\s*/,''))}`).join(' · ')}</p>
+      ${rp.length?`<div class="aviso">⚠ Etapas con RACI incompleta (se requiere exactamente un A y al menos un R): ${rp.join(', ')}.</div>`:'<p class="ok">✔ Todas las etapas tienen un único A y al menos un R.</p>'}
+      <div class="scroll"><table><thead><tr><th>ID</th><th>Actor</th>${et.map((e,k)=>`<th>${codEtapa(e,k)}</th>`).join('')}</tr></thead><tbody>${raci}</tbody></table></div>
     </div>`;
 }
+function addActor(){ const mx=D.actores.reduce((m,a)=>Math.max(m,+String(a.id).replace(/\D/g,'')||0),0); D.actores.push({id:'AC-'+String(mx+1).padStart(2,'0'),actor:"",ambito:"TecnoNorte",persona:"",resp:"",raci:[]}); render(); }
+function delActor(ix){ if(confirm('¿Eliminar actor?')){ D.actores.splice(ix,1); render(); } }
 
 /* ---- ③ Especificaciones ---- */
 function rEspecificaciones(){
@@ -609,16 +685,39 @@ function rIdentificacion(){
     <td><input value="${esc(r.amenaza)}" oninput="D.riesgos[${ix}].amenaza=this.value" onchange="guardar()"></td>
     <td><textarea oninput="D.riesgos[${ix}].vuln=this.value" onchange="guardar()" style="min-height:48px">${esc(r.vuln)}</textarea></td>
     <td><textarea oninput="D.riesgos[${ix}].fuente=this.value" onchange="guardar()" style="min-height:48px">${esc(r.fuente)}</textarea></td>
+    <td style="width:150px;max-width:150px">${(r.actores||[]).map((id,k)=>`<span class="chip" title="${esc(nombreAgente(id))}">${esc(id)}<button title="Quitar" onclick="quitarAgente(${ix},${k})">✕</button></span>`).join('')||'<div class="mal" style="font-size:12px">Sin actor</div>'}
+      <select onchange="agregarAgente(${ix},this.value)"><option value="">＋ Actor…</option>${D.agentes.map(a=>`<option value="${esc(a.id)}">${esc(a.id)} ${esc(a.actor)}</option>`).join('')}</select></td>
     <td class="cell-del"><button class="danger mini" onclick="delRiesgo(${ix})">✕</button></td></tr>`).join('');
+  const sa=riesgosSinAgente();
+  const ag=D.agentes.map((a,ix)=>{ const rs=riesgosDeAgente(a.id), mx=rs.reduce((m,r)=>Math.max(m,Rinh(r)),0);
+    return `<tr><td class="id"><strong>${esc(a.id)}</strong></td>
+    <td style="min-width:160px"><input value="${esc(a.actor)}" oninput="D.agentes[${ix}].actor=this.value" onchange="guardar()"></td>
+    <td style="width:150px"><input value="${esc(a.tipo)}" oninput="D.agentes[${ix}].tipo=this.value" onchange="guardar()"></td>
+    <td style="min-width:240px"><textarea style="min-height:44px" oninput="D.agentes[${ix}].motivacion=this.value" onchange="guardar()">${esc(a.motivacion)}</textarea></td>
+    <td style="width:90px"><select onchange="D.agentes[${ix}].capacidad=this.value;guardar()">${["Baja","Media","Alta"].map(o=>`<option ${a.capacidad===o?'selected':''}>${o}</option>`).join('')}</select></td>
+    <td style="text-align:center;font-weight:800">${rs.length}</td>
+    <td>${mx?`<span class="badge ${clsNivel(nivel(mx))}">${nivel(mx)} ${mx}</span>`:'<span class="muted">—</span>'}</td>
+    <td class="cell-del"><button class="danger mini" onclick="delAgente(${ix})">✕</button></td></tr>`;}).join('');
   document.getElementById('tab-identificacion').innerHTML=`
     <div class="panel">
+      <h2 class="titulo">Actores de amenaza</h2>
+      <p class="muted">Quién puede materializar las amenazas (ISO/IEC 27005:2022, fuentes de riesgo). El número de riesgos y el riesgo inherente máximo se calculan desde la tabla de identificación.</p>
+      <div class="scroll"><table><thead><tr><th>ID</th><th>Actor</th><th>Tipo</th><th>Motivación / modo de operar</th><th>Capacidad</th><th>Riesgos</th><th>R inherente máx.</th><th></th></tr></thead><tbody>${ag}</tbody></table></div>
+      <div class="addbar"><button class="sec" onclick="addAgente()">＋ Agregar actor de amenaza</button></div>
+    </div>
+    <div class="panel">
       <h2 class="titulo">Identificación: amenazas, vulnerabilidades y evidencia</h2>
-      <p class="muted">Falencias de la arquitectura, la tienda y la base de datos, respaldadas con evidencia (archivo y línea del código fuente, script SQL o especificación).</p>
-      <div class="scroll"><table><thead><tr><th>ID</th><th>Activo</th><th>Amenaza</th><th>Vulnerabilidad</th><th>Evidencia</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>
+      <p class="muted">Falencias de la arquitectura, la tienda y la base de datos, respaldadas con evidencia (archivo y línea del código fuente, script SQL o especificación), con el actor de amenaza que puede explotarlas.</p>
+      ${sa.length?`<div class="aviso">⚠ Riesgos sin actor de amenaza asignado: ${sa.map(ridFull).join(', ')}.</div>`:''}
+      <div class="scroll"><table><thead><tr><th>ID</th><th>Activo</th><th>Amenaza</th><th>Vulnerabilidad</th><th>Evidencia</th><th>Actor(es) de amenaza</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>
       <div class="addbar"><button onclick="addRiesgo()">＋ Agregar riesgo</button></div>
     </div>`;
 }
-function addRiesgo(){ const mx=D.riesgos.reduce((m,r)=>Math.max(m,r.n),0); D.riesgos.push({n:mx+1,activo:"",amenaza:"",vuln:"",fuente:"",just:"",p:1,i:1,opcion:"Mitigar",control:"",accion:"",pr:1,ir:1,nuevo:""}); render(); }
+function agregarAgente(ix,id){ if(!id)return; const r=D.riesgos[ix]; r.actores=r.actores||[]; if(!r.actores.includes(id)) r.actores.push(id); render(); }
+function quitarAgente(ix,k){ D.riesgos[ix].actores.splice(k,1); render(); }
+function addAgente(){ const mx=D.agentes.reduce((m,a)=>Math.max(m,+String(a.id).replace(/\D/g,'')||0),0); D.agentes.push({id:'AA-'+String(mx+1).padStart(2,'0'),actor:"",tipo:"Externo",motivacion:"",capacidad:"Media"}); render(); }
+function delAgente(ix){ const id=D.agentes[ix].id; if(confirm('¿Eliminar actor de amenaza? Se quitará de los riesgos que lo usan.')){ D.agentes.splice(ix,1); D.riesgos.forEach(r=>r.actores=(r.actores||[]).filter(x=>x!==id)); render(); } }
+function addRiesgo(){ const mx=D.riesgos.reduce((m,r)=>Math.max(m,r.n),0); D.riesgos.push({n:mx+1,activo:"",amenaza:"",vuln:"",fuente:"",just:"",p:1,i:1,opcion:"Mitigar",control:"",accion:"",pr:1,ir:1,nuevo:"",actores:[]}); render(); }
 function delRiesgo(ix){ if(confirm('¿Eliminar riesgo?')){ D.riesgos.splice(ix,1); render(); } }
 
 /* ---- ⑥ Matriz ---- */
@@ -819,12 +918,22 @@ function documentoHTML(){
     <tr><th>Avance de la migración</th><td>${hechas} de ${etapas.length} etapas (${etapas.length?Math.round(hechas/etapas.length*100):0}%)</td><th>Pruebas aprobadas</th><td>${D.verificacion.filter(v=>v.estado==="Aprobada").length} de ${D.verificacion.length}</td></tr>
     <tr><th>Riesgos sobre criterio (inherente)</th><td>${rs.filter(r=>sobreCriterio(Rinh(r))).length}</td>
         <th>Riesgos sobre criterio (residual)</th><td>${rs.filter(r=>sobreCriterio(Rres(r))).length}</td></tr>
+    <tr><th>Actores del proyecto</th><td>${D.actores.length}</td><th>Actores de amenaza</th><td>${D.agentes.length}</td></tr>
   </tbody></table>
 
   <h2>2. Alcance del SGSI y criterio de aceptación</h2>
   <p><strong>Alcance:</strong> ${esc(D.alcance.descripcion)}</p>
   <p><strong>Objetivos:</strong> ${esc(D.alcance.objetivos)}</p>
   <p><strong>Criterio de aceptación:</strong> ${esc(D.alcance.criterio)}</p>
+  <h3>2.1 Actores del proyecto, roles y responsabilidades</h3>
+  <table><thead><tr><th class="id">ID</th><th>Actor / rol</th><th>Ámbito</th><th>Integrante</th><th>Responsabilidades</th><th>Activos a cargo</th></tr></thead><tbody>
+  ${D.actores.map(ac=>`<tr><td class="id">${esc(ac.id)}</td><td>${esc(ac.actor)}</td><td>${esc(ac.ambito)}</td><td>${esc(ac.persona)||'—'}</td><td>${esc(ac.resp)}</td><td>${activosACargo(ac).map(a=>esc(a.id)).join(', ')||'—'}</td></tr>`).join('')}
+  </tbody></table>
+  <h3>2.2 Matriz RACI por etapa de migración</h3>
+  <p class="muted">R = responsable · A = aprueba y rinde cuentas · C = consultado · I = informado. ${etapas.map((e,k)=>`${codEtapa(e,k)}: ${esc(String(e.etapa).replace(/^E\d+\s*·\s*/,''))}`).join(' · ')}</p>
+  <table><thead><tr><th class="id">ID</th><th>Actor</th>${etapas.map((e,k)=>`<th>${codEtapa(e,k)}</th>`).join('')}</tr></thead><tbody>
+  ${D.actores.filter(ac=>etapas.some((e,k)=>ac.raci[k])).map(ac=>`<tr><td class="id">${esc(ac.id)}</td><td>${esc(ac.actor)}</td>${etapas.map((e,k)=>`<td style="text-align:center;font-weight:700">${esc(ac.raci[k]||'')}</td>`).join('')}</tr>`).join('')}
+  </tbody></table>
 
   <h2>3. Inventario de activos on premise</h2>
   <h3>3.1 Especificaciones técnicas del caso</h3>
@@ -838,8 +947,13 @@ function documentoHTML(){
   </tbody></table>
 
   <h2>4. Amenazas, vulnerabilidades y evidencias</h2>
-  <table><thead><tr><th class="id">ID</th><th>Activo</th><th>Amenaza</th><th>Vulnerabilidad</th><th>Evidencia</th></tr></thead><tbody>
-  ${rs.map(r=>`<tr><td class="id">${ridFull(r)}</td><td>${esc(r.activo)}</td><td>${esc(r.amenaza)}</td><td>${esc(r.vuln)}</td><td>${esc(r.fuente)}</td></tr>`).join('')}
+  <h3>4.1 Actores de amenaza</h3>
+  <table><thead><tr><th class="id">ID</th><th>Actor</th><th>Tipo</th><th>Motivación / modo de operar</th><th>Capacidad</th><th>Riesgos asociados</th></tr></thead><tbody>
+  ${D.agentes.map(a=>`<tr><td class="id">${esc(a.id)}</td><td>${esc(a.actor)}</td><td>${esc(a.tipo)}</td><td>${esc(a.motivacion)}</td><td>${esc(a.capacidad)}</td><td>${riesgosDeAgente(a.id).map(r=>String(r.n).padStart(2,'0')).join(', ')||'—'}</td></tr>`).join('')}
+  </tbody></table>
+  <h3>4.2 Amenazas, vulnerabilidades, evidencias y actores</h3>
+  <table><thead><tr><th class="id">ID</th><th>Activo</th><th>Amenaza</th><th>Vulnerabilidad</th><th>Evidencia</th><th>Actor(es)</th></tr></thead><tbody>
+  ${rs.map(r=>`<tr><td class="id">${ridFull(r)}</td><td>${esc(r.activo)}</td><td>${esc(r.amenaza)}</td><td>${esc(r.vuln)}</td><td>${esc(r.fuente)}</td><td>${(r.actores||[]).map(esc).join(', ')}</td></tr>`).join('')}
   </tbody></table>
 
   <h2>5. Matriz de riesgo inherente</h2>
