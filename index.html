@@ -9,15 +9,22 @@
   --rojo:#c8102e; --rojo-d:#a00d25; --azul:#1f2a44;
   --bg:#eef1f5; --panel:#ffffff; --panel-2:#f7f8fa; --texto:#1b2230; --suave:#5d6775;
   --borde:#dde2ea; --sombra:0 1px 3px rgba(20,30,50,.08),0 1px 2px rgba(20,30,50,.06);
-  --verde:#1a9850; --amarillo:#e8b000; --naranjo:#f06f20; --rojoR:#d7191c;
+  /* texto de nivel (contraste ≥ 4.5:1 sobre el panel) */
+  --verde:#16803c; --amarillo:#a16207; --naranjo:#c2410c; --rojoR:#c81e1e;
+  /* fondo de badges y celdas de calor (texto blanco ≥ 5:1, medio con texto oscuro) */
+  --b-bajo:#16803c; --b-medio:#e8b000; --b-alto:#c2410c; --b-critico:#d7191c;
   --radio:10px;
+  --sans:"Adwaita Sans","Inter","Noto Sans","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Adwaita Mono","JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  --ease:cubic-bezier(0.23,1,0.32,1);
 }
 :root[data-theme="dark"]{
   --bg:#0f141c; --panel:#171e29; --panel-2:#1e2733; --texto:#e7ecf3; --suave:#9aa6b6;
   --borde:#2a3444; --sombra:0 1px 3px rgba(0,0,0,.4);
+  --verde:#22a559; --amarillo:#e8b000; --naranjo:#f06f20; --rojoR:#ef4444;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--texto);font-size:15px;line-height:1.5}
+body{margin:0;font-family:var(--sans);font-feature-settings:"tnum" 1;background:var(--bg);color:var(--texto);font-size:15px;line-height:1.5}
 a{color:var(--rojo)}
 header.top{background:var(--azul);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:50;box-shadow:var(--sombra)}
 header.top .brand{font-weight:800;letter-spacing:.5px;font-size:18px;display:flex;align-items:center;gap:9px}
@@ -26,7 +33,11 @@ header.top .sub{color:#aab4c8;font-size:12px;font-weight:500}
 header.top .spacer{flex:1}
 header.top button.ghost{background:transparent;border:1px solid #39465f;color:#cdd6e6}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-button{font-family:inherit;font-size:13px;font-weight:600;background:var(--rojo);color:#fff;border:0;padding:8px 13px;border-radius:7px;cursor:pointer;transition:.15s}
+button{font-family:inherit;font-size:13px;font-weight:600;background:var(--rojo);color:#fff;border:0;padding:8px 13px;border-radius:7px;cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease)}
+:focus-visible{outline:2px solid var(--rojo);outline-offset:2px}
+:root[data-theme="dark"] :focus-visible{outline-color:#ff6b81}
+:root[data-theme="dark"] h2.titulo::before{color:#ff6b81}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 button:hover{background:var(--rojo-d)}
 button.sec{background:var(--panel);color:var(--texto);border:1px solid var(--borde)}
 button.sec:hover{background:var(--panel-2)}
@@ -35,11 +46,14 @@ button.danger{background:transparent;color:var(--rojoR);border:1px solid var(--b
 button.danger:hover{background:rgba(215,25,28,.1)}
 nav.tabs{display:flex;gap:2px;flex-wrap:wrap;padding:10px 20px 0;background:var(--bg);position:sticky;top:52px;z-index:40}
 nav.tabs button{background:var(--panel-2);color:var(--suave);border:1px solid var(--borde);border-bottom:0;border-radius:8px 8px 0 0;padding:8px 13px;font-size:13px}
+nav.tabs button .tn{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-right:6px;border-radius:9px;font-size:11px;font-weight:700;background:var(--borde);color:var(--suave)}
+nav.tabs button.active .tn{background:var(--rojo);color:#fff}
 nav.tabs button.active{background:var(--panel);color:var(--rojo);box-shadow:0 -2px 0 var(--rojo) inset}
 main{max-width:1180px;margin:0 auto;padding:18px 20px 70px}
 .panel{background:var(--panel);border:1px solid var(--borde);border-radius:var(--radio);padding:20px;box-shadow:var(--sombra);margin-bottom:18px}
 h1,h2,h3{margin:.2em 0 .5em}
-h2.titulo{font-size:20px;color:var(--texto);border-left:4px solid var(--rojo);padding-left:10px}
+h2.titulo{font-size:22px;font-weight:750;letter-spacing:-.01em;color:var(--texto);margin-bottom:.35em}
+h2.titulo::before{content:attr(data-mod);display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--rojo);margin-bottom:4px}
 .muted{color:var(--suave);font-size:13px}
 .grid{display:grid;gap:14px}
 .kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
@@ -51,8 +65,10 @@ th,td{padding:7px 9px;border-bottom:1px solid var(--borde);text-align:left;verti
 th{background:var(--panel-2);font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--suave);position:sticky;top:0}
 tr:hover td{background:var(--panel-2)}
 td.id,th.id{white-space:nowrap}
+td.id,.mono,code{font-family:var(--mono);font-size:12.5px}
 input,select,textarea{font-family:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--borde);border-radius:6px;background:var(--panel);color:var(--texto);width:100%}
-textarea{resize:vertical;min-height:70px}
+textarea{resize:vertical;min-height:70px;field-sizing:content;max-height:340px}
+select.pi{min-width:62px}
 textarea.falta,input.falta{border-color:var(--rojoR);background:rgba(215,25,28,.06)}
 label.f{display:block;margin:10px 0}
 label.f span{display:block;font-size:12px;font-weight:600;color:var(--suave);margin-bottom:4px}
@@ -60,8 +76,8 @@ label.f span{display:block;font-size:12px;font-weight:600;color:var(--suave);mar
 .r2{grid-template-columns:1fr 1fr}
 .r3{grid-template-columns:1fr 1fr 1fr}
 .badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap}
-.n-bajo{background:var(--verde)} .n-medio{background:var(--amarillo);color:#4a3b00} .n-alto{background:var(--naranjo)} .n-critico{background:var(--rojoR)}
-.e-pendiente{background:#8a94a6} .e-aprobada,.e-completada{background:var(--verde)} .e-fallida{background:var(--rojoR)} .e-en-progreso{background:var(--amarillo);color:#4a3b00}
+.n-bajo{background:var(--b-bajo)} .n-medio{background:var(--b-medio);color:#3d2f00} .n-alto{background:var(--b-alto)} .n-critico{background:var(--b-critico)}
+.e-pendiente{background:#5d6775} .e-aprobada,.e-completada{background:var(--b-bajo)} .e-fallida{background:var(--b-critico)} .e-en-progreso{background:var(--b-medio);color:#3d2f00}
 .scroll{overflow-x:auto}
 .heat{border-collapse:separate;border-spacing:3px;width:auto}
 .heat td{width:64px;height:50px;text-align:center;border-radius:6px;color:#fff;font-weight:700;font-size:12px;border:0;padding:4px}
@@ -71,7 +87,8 @@ label.f span{display:block;font-size:12px;font-weight:600;color:var(--suave);mar
 .heats h4{margin:0 0 6px;font-size:13px}
 .pill{font-size:11px;background:var(--panel-2);border:1px solid var(--borde);border-radius:20px;padding:2px 8px;color:var(--suave)}
 .chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;background:var(--panel-2);border:1px solid var(--borde);border-radius:6px;padding:2px 6px;margin:0 4px 4px 0}
-.chip button{background:transparent;color:var(--rojoR);padding:0 2px;font-size:12px;line-height:1}
+.chip button{background:transparent;color:var(--rojoR);padding:0;font-size:13px;line-height:1;min-width:24px;min-height:24px;margin:-5px -5px -5px -2px;border-radius:5px}
+.chip button:hover{background:rgba(215,25,28,.12)}
 details.guia{background:var(--panel-2);border:1px solid var(--borde);border-radius:8px;padding:10px 12px;margin-bottom:14px}
 details.guia summary{cursor:pointer;font-weight:600;font-size:13px}
 details.guia table{margin-top:10px}
@@ -81,13 +98,51 @@ details.guia table{margin-top:10px}
 .cell-del{text-align:center}
 .flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .tag{font-size:11px;font-weight:700;color:var(--rojo)}
-.aviso{border-left:4px solid var(--naranjo);background:rgba(240,111,32,.08);padding:8px 12px;border-radius:6px;font-size:13px;margin:10px 0}
+.aviso{background:rgba(194,65,12,.09);color:var(--texto);padding:9px 12px;border-radius:8px;font-size:13px;margin:10px 0;box-shadow:inset 0 0 0 1px rgba(194,65,12,.22)}
 .ok{color:var(--verde);font-weight:700}
 .mal{color:var(--rojoR);font-weight:700}
-progress{width:100%;height:10px;border-radius:6px;overflow:hidden}
+.barra{height:10px;border-radius:6px;background:var(--panel-2);box-shadow:inset 0 0 0 1px var(--borde);overflow:hidden}
+.barra>i{display:block;height:100%;background:var(--b-bajo);border-radius:6px}
 hr{border:0;border-top:1px solid var(--borde);margin:16px 0}
 .caps{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .caps img{max-width:220px;max-height:140px;border:1px solid var(--borde);border-radius:4px}
+/* ===== Resumen ===== */
+.hero{display:grid;grid-template-columns:1.35fr 1fr;gap:28px;align-items:center;margin:18px 0 8px;padding:20px 0;border-top:1px solid var(--borde);border-bottom:1px solid var(--borde)}
+.hero-main{display:flex;gap:18px;align-items:center}
+.hero-n{font-size:84px;font-weight:800;line-height:.9;letter-spacing:-.04em}
+.hero-t{font-size:19px;font-weight:700;line-height:1.3;margin-bottom:6px;max-width:30ch}
+.hero-k{font-size:12px;font-weight:600;color:var(--suave);margin-bottom:6px}
+.delta{display:flex;align-items:baseline;gap:10px;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.delta .flecha{font-size:24px;color:var(--suave);font-weight:400}
+.delta .pill{font-size:13px;font-weight:700;letter-spacing:0;color:var(--verde);align-self:center}
+.cmp{position:relative;height:8px;margin:12px 0 6px;border-radius:4px;background:var(--panel-2);overflow:hidden}
+.cmp i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:color-mix(in srgb,var(--b-critico) 30%,transparent)}
+.cmp i.res{background:var(--b-bajo)}
+h3.sub3{font-size:13px;font-weight:700;color:var(--suave);text-transform:uppercase;letter-spacing:.06em;margin:18px 0 8px}
+.nivbar{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;margin-bottom:8px}
+.nivbar-l{font-size:13px;font-weight:600;color:var(--suave)}
+.nivbar-s{display:flex;gap:2px;height:30px;border-radius:7px;overflow:hidden}
+.nivbar-s span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;min-width:0;padding:0 6px}
+.nivbar-s span.n-medio{color:#3d2f00}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 24px;margin:20px 0 4px}
+.stat{padding:10px 0;border-top:1px solid var(--borde)}
+.stat dt{font-size:12px;color:var(--suave);font-weight:600}
+.stat dd{margin:2px 0 0;font-size:24px;font-weight:750;letter-spacing:-.01em}
+.stat dd small{font-size:15px;color:var(--suave);font-weight:600}
+.stat .barra{margin-top:6px}
+@media (max-width:760px){.hero{grid-template-columns:1fr;gap:18px}.hero-n{font-size:64px}.delta{font-size:32px}}
+/* ===== Pantallas chicas ===== */
+@media (max-width:760px){
+  header.top{position:static;padding:10px 14px;gap:8px}
+  header.top .sub{display:none}
+  header.top .toolbar button{padding:7px 10px;font-size:12px}
+  nav.tabs{top:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 14px 0;scroll-snap-type:x proximity}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs button{flex:0 0 auto;scroll-snap-align:start}
+  main{padding:14px 12px 60px}
+  .panel{padding:16px}
+  .r2,.r3{grid-template-columns:1fr}
+}
 /* ===== Documento / impresión ===== */
 #doc-print{display:none}
 #doc-print .caps img{max-width:48%;max-height:none}
@@ -98,7 +153,7 @@ hr{border:0;border-top:1px solid var(--borde);margin:16px 0}
   #doc-print{display:block}
   .tab-sec{display:none!important}
   #tab-documento{display:block!important}
-  body{background:#fff;color:#111}
+  body{background:#fff;color:#111;font-family:"Noto Sans","Adwaita Sans","Segoe UI",Roboto,Arial,sans-serif}
   .pagebreak{page-break-before:always}
   table{font-size:10.5px}
   th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;position:static}
@@ -510,17 +565,26 @@ function capturasHTML(txt){ const urls=String(txt||'').split(/\s*\n\s*/).map(x=>
 
 /* ============================ NAV ============================ */
 const TABS=[
-  ["resumen","① Resumen"],["alcance","② Alcance"],["especificaciones","③ Especificaciones"],["inventario","④ Inventario"],
-  ["identificacion","⑤ Identificación"],["matriz","⑥ Matriz"],["tratamiento","⑦ Tratamiento"],
-  ["migracion","⑧ Migración"],["verificacion","⑨ Verificación"],["politica","⑩ Política"],["documento","⑪ Documento"]
+  ["resumen","Resumen"],["alcance","Alcance"],["especificaciones","Especificaciones"],["inventario","Inventario"],
+  ["identificacion","Identificación"],["matriz","Matriz"],["tratamiento","Tratamiento"],
+  ["migracion","Migración"],["verificacion","Verificación"],["politica","Política"],["documento","Documento"]
 ];
 let actual='resumen';
 function initTabs(){
-  document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button data-k="${k}" onclick="irA('${k}')">${l}</button>`).join('');
-  document.getElementById('main').innerHTML=TABS.map(([k])=>`<section id="tab-${k}" class="tab-sec" hidden></section>`).join('');
+  const nav=document.getElementById('tabs');
+  nav.setAttribute('role','tablist'); nav.setAttribute('aria-label','Módulos del sistema');
+  nav.innerHTML=TABS.map(([k,l],i)=>`<button role="tab" id="tb-${k}" aria-controls="tab-${k}" data-k="${k}" onclick="irA('${k}')"><span class="tn" aria-hidden="true">${i+1}</span>${l}</button>`).join('');
+  document.getElementById('main').innerHTML=TABS.map(([k])=>`<section id="tab-${k}" class="tab-sec" role="tabpanel" aria-labelledby="tb-${k}" hidden></section>`).join('');
+  /* Flechas, Inicio y Fin para moverse entre pestañas (patrón WAI-ARIA) */
+  nav.addEventListener('keydown',e=>{ const i=TABS.findIndex(t=>t[0]===actual); let j=null;
+    if(e.key==='ArrowRight')j=(i+1)%TABS.length; else if(e.key==='ArrowLeft')j=(i-1+TABS.length)%TABS.length;
+    else if(e.key==='Home')j=0; else if(e.key==='End')j=TABS.length-1;
+    if(j!==null){ e.preventDefault(); irA(TABS[j][0],true); } });
 }
-function irA(k){ actual=k; TABS.forEach(([t])=>{document.getElementById('tab-'+t).hidden=(t!==k);});
-  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.k===k));
+function irA(k,foco){ actual=k; TABS.forEach(([t])=>{document.getElementById('tab-'+t).hidden=(t!==k);});
+  document.querySelectorAll('#tabs button').forEach(b=>{ const on=b.dataset.k===k;
+    b.classList.toggle('active',on); b.setAttribute('aria-selected',on); b.tabIndex=on?0:-1;
+    if(on){ b.scrollIntoView({block:'nearest',inline:'nearest'}); if(foco) b.focus(); } });
   render(); window.scrollTo(0,0);
 }
 
@@ -529,6 +593,22 @@ function render(){ guardar();
   ({resumen:rResumen,alcance:rAlcance,especificaciones:rEspecificaciones,inventario:rInventario,identificacion:rIdentificacion,
     matriz:rMatriz,tratamiento:rTratamiento,migracion:rMigracion,verificacion:rVerificacion,
     politica:rPolitica,documento:rDocumento}[actual])();
+  const sec=document.getElementById('tab-'+actual), t=TABS.find(x=>x[0]===actual);
+  const h=sec.querySelector('h2.titulo'); if(h) h.dataset.mod='Módulo '+(TABS.indexOf(t)+1)+' · '+t[1];
+  etiquetar(sec);
+}
+/* Nombre accesible para los campos de las tablas: encabezado de la columna + ID de la fila */
+function etiquetar(root){
+  root.querySelectorAll('table').forEach(tb=>{
+    const ths=[...tb.querySelectorAll('thead th')].map(th=>th.textContent.trim());
+    tb.querySelectorAll('tbody tr').forEach(tr=>{ const fila=(tr.cells[0]?tr.cells[0].textContent.trim().split(/\s+/).slice(0,2).join(' '):'');
+      [...tr.cells].forEach((td,ci)=>td.querySelectorAll('input,select,textarea').forEach(el=>{
+        if(el.closest('label')||el.getAttribute('aria-label')) return;
+        const col=ths[ci]||el.getAttribute('placeholder')||'Campo';
+        el.setAttribute('aria-label',(col+(fila&&ci>0?' · '+fila:'')).slice(0,90)); })); });
+  });
+  root.querySelectorAll('.chip button').forEach(b=>{ if(!b.getAttribute('aria-label')) b.setAttribute('aria-label','Quitar '+b.parentElement.firstChild.textContent.trim()); });
+  root.querySelectorAll('button.danger.mini').forEach(b=>{ if(!b.getAttribute('aria-label')) b.setAttribute('aria-label','Eliminar fila'); });
 }
 function heatHTML(fp,fi,titulo){
   let h=`<div>${titulo?`<h4>${titulo}</h4>`:''}<table class="heat"><tbody>`;
@@ -556,41 +636,54 @@ const COLS_EQUIPOS=[["equipo","Equipo"],["interfaz","Interfaz"],["ip","Direcció
 const COLS_COMP=[["componente","Componente"],["descripcion","Descripción"],["obs","Falencia detectada"]];
 
 /* ---- ① Resumen ---- */
+const NIVELES=[["Crítico","n-critico"],["Alto","n-alto"],["Medio","n-medio"],["Bajo","n-bajo"]];
+function barraNiveles(etq,fR){
+  const c={Crítico:0,Alto:0,Medio:0,Bajo:0}; D.riesgos.forEach(r=>c[nivel(fR(r))]++);
+  const seg=NIVELES.filter(([n])=>c[n]).map(([n,cls])=>`<span class="${cls}" style="flex:${c[n]}" title="${c[n]} ${n}">${c[n]} ${n}</span>`).join('');
+  return `<div class="nivbar"><div class="nivbar-l">${etq}</div><div class="nivbar-s" role="img" aria-label="${etq}: ${NIVELES.map(([n])=>c[n]+' '+n).join(', ')}">${seg||'<span class="muted">Sin riesgos</span>'}</div></div>`;
+}
 function rResumen(){
-  const rs=D.riesgos, porNivel={Bajo:0,Medio:0,Alto:0,Crítico:0};
-  rs.forEach(r=>porNivel[nivel(Rinh(r))]++);
+  const rs=D.riesgos;
   const etapas=D.migracion.etapas, hechas=etapas.filter(e=>/completad|hecho|finaliz/i.test(e.estado)).length;
   const avance=etapas.length?Math.round(hechas/etapas.length*100):0;
   const sobreInh=rs.filter(r=>sobreCriterio(Rinh(r))).length;
   const sobreRes=rs.filter(r=>sobreCriterio(Rres(r))).length;
   const verif=rs.filter(r=>estadoVerif(r).txt==="Verificado").length;
   const pruebasOk=D.verificacion.filter(v=>v.estado==="Aprobada").length;
+  const sumI=rs.reduce((a,r)=>a+Rinh(r),0), sumR=rs.reduce((a,r)=>a+Rres(r),0);
+  const red=sumI?Math.round((sumI-sumR)/sumI*100):0;
   const sj=sinJustificar(), sp=riesgosSinPolitica();
+  const stat=(n,l,extra='')=>`<div class="stat"><dt>${l}</dt><dd>${n}</dd>${extra}</div>`;
   document.getElementById('tab-resumen').innerHTML=`
     <div class="panel">
       <h2 class="titulo">Panel de resumen del proyecto</h2>
       <p class="muted">Grupo ${esc(D.grupo)} · ${esc(D.integrantes)} · ${esc(D.fecha)}</p>
-      <div class="grid kpis" style="margin-top:12px">
-        <div class="kpi"><div class="n">${D.inventario.length}</div><div class="l">Activos</div></div>
-        <div class="kpi"><div class="n">${rs.length}</div><div class="l">Riesgos</div></div>
-        <div class="kpi"><div class="n" style="color:var(--rojoR)">${porNivel.Crítico}</div><div class="l">Críticos</div></div>
-        <div class="kpi"><div class="n" style="color:var(--naranjo)">${porNivel.Alto}</div><div class="l">Altos</div></div>
-        <div class="kpi"><div class="n" style="color:var(--amarillo)">${porNivel.Medio}</div><div class="l">Medios</div></div>
-        <div class="kpi"><div class="n" style="color:var(--verde)">${porNivel.Bajo}</div><div class="l">Bajos</div></div>
-        <div class="kpi"><div class="n">${controlesDistintos().size}</div><div class="l">Controles Anexo A definidos</div></div>
-        <div class="kpi"><div class="n">${controlesVerificados().size}</div><div class="l">Controles aplicados y verificados</div></div>
-        <div class="kpi"><div class="n">${avance}%</div><div class="l">Avance migración</div></div>
-        <div class="kpi"><div class="n">${pruebasOk}/${D.verificacion.length}</div><div class="l">Pruebas aprobadas</div></div>
+      <div class="hero">
+        <div class="hero-main">
+          <div class="hero-n" style="color:${sobreRes?'var(--naranjo)':'var(--verde)'}">${sobreRes}</div>
+          <div>
+            <div class="hero-t">riesgos sobre el criterio de aceptación después del tratamiento</div>
+            <div class="muted">Criterio: residual ≤ 9. Antes del tratamiento lo superaban <strong>${sobreInh} de ${rs.length}</strong>. ${verif} de ${rs.length} riesgos tienen el residual verificado con pruebas aprobadas.</div>
+          </div>
+        </div>
+        <div class="hero-side">
+          <div class="hero-k">Riesgo total (suma de R = P × I)</div>
+          <div class="delta"><span>${sumI}</span><span class="flecha" aria-hidden="true">→</span><span style="color:var(--verde)">${sumR}</span><span class="pill">−${red}%</span></div>
+          <div class="cmp"><i style="width:100%"></i><i class="res" style="width:${sumI?Math.max(2,sumR/sumI*100):0}%"></i></div>
+          <div class="muted" style="font-size:12px">inherente ${sumI} · residual ${sumR}</div>
+        </div>
       </div>
-      <div class="grid r3" style="margin-top:14px">
-        <div class="kpi"><div class="l">Riesgos sobre el criterio (inherente)</div>
-          <div class="n" style="color:var(--rojoR)">${sobreInh}</div><div class="muted">de ${rs.length} riesgos (R &gt; 9)</div></div>
-        <div class="kpi"><div class="l">Riesgos sobre el criterio (residual)</div>
-          <div class="n" style="color:${sobreRes?'var(--naranjo)':'var(--verde)'}">${sobreRes}</div><div class="muted">tras el tratamiento (objetivo: 0)</div></div>
-        <div class="kpi"><div class="l">Riesgos con residual verificado</div>
-          <div class="n" style="color:${verif===rs.length?'var(--verde)':'var(--naranjo)'}">${verif}</div><div class="muted">de ${rs.length} (todas sus pruebas aprobadas)</div></div>
-      </div>
-      <div style="margin-top:14px"><div class="l muted">Avance de la migración (${hechas} de ${etapas.length} etapas completadas)</div><progress value="${avance}" max="100"></progress></div>
+      <h3 class="sub3">Riesgos por nivel</h3>
+      ${barraNiveles('Inherente',Rinh)}
+      ${barraNiveles('Residual',Rres)}
+      <dl class="stats">
+        ${stat(D.inventario.length,'Activos')}
+        ${stat(rs.length,'Riesgos')}
+        ${stat(controlesDistintos().size,'Controles Anexo A definidos')}
+        ${stat(controlesVerificados().size,'Controles aplicados y verificados')}
+        ${stat(`${pruebasOk}<small>/${D.verificacion.length}</small>`,'Pruebas aprobadas')}
+        ${stat(`${avance}%`,'Avance de la migración',`<div class="barra" title="${hechas} de ${etapas.length} etapas"><i style="width:${avance}%"></i></div><div class="muted" style="font-size:11px;margin-top:4px">${hechas} de ${etapas.length} etapas completadas</div>`)}
+      </dl>
       ${sj.length?`<div class="aviso">⚠ Riesgos sin justificación de P e I con fuente de datos (módulo Matriz): ${sj.map(ridFull).join(', ')}.</div>`:''}
       ${sp.length?`<div class="aviso">⚠ Riesgos no referenciados por ninguna política específica: ${sp.map(ridFull).join(', ')}.</div>`:''}
       ${riesgosSinAgente().length?`<div class="aviso">⚠ Riesgos sin actor de amenaza (módulo Identificación): ${riesgosSinAgente().map(ridFull).join(', ')}.</div>`:''}
@@ -631,7 +724,7 @@ function actoresPanelHTML(){
     <td style="min-width:90px">${ac2.length?ac2.map(a=>`<span class="pill">${esc(a.id)}</span>`).join(' '):'<span class="muted">—</span>'}</td>
     <td class="cell-del"><button class="danger mini" onclick="delActor(${ix})">✕</button></td></tr>`;}).join('');
   const raci=D.actores.map((ac,ix)=>`<tr><td class="id"><strong>${esc(ac.id)}</strong></td><td>${esc(ac.actor)}</td>
-    ${et.map((e,k)=>`<td style="width:62px"><select onchange="D.actores[${ix}].raci[${k}]=this.value;render()">${["","R","A","C","I"].map(o=>`<option ${(ac.raci[k]||'')===o?'selected':''}>${o}</option>`).join('')}</select></td>`).join('')}</tr>`).join('');
+    ${et.map((e,k)=>`<td style="width:64px"><select class="pi" onchange="D.actores[${ix}].raci[${k}]=this.value;render()">${["","R","A","C","I"].map(o=>`<option ${(ac.raci[k]||'')===o?'selected':''}>${o}</option>`).join('')}</select></td>`).join('')}</tr>`).join('');
   return `<div class="panel">
       <h2 class="titulo">Actores del proyecto, roles y responsabilidades</h2>
       <p class="muted">Partes interesadas del SGSI (ISO/IEC 27001:2022 cláusulas 4.2 y 5.3; control A.5.2): equipo del proyecto, roles de TecnoNorte, proveedores y externos. La columna «Activos a cargo» se calcula desde el campo «Responsable» del inventario.</p>
@@ -694,7 +787,7 @@ function rIdentificacion(){
     <td style="min-width:160px"><input value="${esc(a.actor)}" oninput="D.agentes[${ix}].actor=this.value" onchange="guardar()"></td>
     <td style="width:150px"><input value="${esc(a.tipo)}" oninput="D.agentes[${ix}].tipo=this.value" onchange="guardar()"></td>
     <td style="min-width:240px"><textarea style="min-height:44px" oninput="D.agentes[${ix}].motivacion=this.value" onchange="guardar()">${esc(a.motivacion)}</textarea></td>
-    <td style="width:90px"><select onchange="D.agentes[${ix}].capacidad=this.value;guardar()">${["Baja","Media","Alta"].map(o=>`<option ${a.capacidad===o?'selected':''}>${o}</option>`).join('')}</select></td>
+    <td style="width:112px"><select onchange="D.agentes[${ix}].capacidad=this.value;guardar()">${["Baja","Media","Alta"].map(o=>`<option ${a.capacidad===o?'selected':''}>${o}</option>`).join('')}</select></td>
     <td style="text-align:center;font-weight:800">${rs.length}</td>
     <td>${mx?`<span class="badge ${clsNivel(nivel(mx))}">${nivel(mx)} ${mx}</span>`:'<span class="muted">—</span>'}</td>
     <td class="cell-del"><button class="danger mini" onclick="delAgente(${ix})">✕</button></td></tr>`;}).join('');
@@ -724,7 +817,7 @@ function delRiesgo(ix){ if(confirm('¿Eliminar riesgo?')){ D.riesgos.splice(ix,1
 function selPI(ix,campo,val){
   const escA=(campo==='p'||campo==='pr')?ESCALA_P:ESCALA_I;
   let o='';for(let v=1;v<=5;v++){o+=`<option value="${v}" ${v==val?'selected':''} title="${esc(escA[v])}">${v}</option>`;}
-  return `<select onchange="D.riesgos[${ix}].${campo}=+this.value; render()">${o}</select>`;
+  return `<select class="pi" onchange="D.riesgos[${ix}].${campo}=+this.value; render()">${o}</select>`;
 }
 function rMatriz(){
   const filas=priorizados().map((r,k)=>{const R=Rinh(r),nv=nivel(R),ix=D.riesgos.indexOf(r),falta=!String(r.just||'').trim();
@@ -732,8 +825,8 @@ function rMatriz(){
       <td style="text-align:center;font-weight:800">${k+1}</td>
       <td class="id"><strong>${ridFull(r)}</strong></td>
       <td style="min-width:150px">${esc(r.activo)}<div class="muted">${esc(r.amenaza)}</div></td>
-      <td style="width:62px">${selPI(ix,'p',r.p)}</td>
-      <td style="width:62px">${selPI(ix,'i',r.i)}</td>
+      <td style="width:76px">${selPI(ix,'p',r.p)}</td>
+      <td style="width:76px">${selPI(ix,'i',r.i)}</td>
       <td style="text-align:center;font-weight:800">${R}</td>
       <td><span class="badge ${clsNivel(nv)}">${nv}</span><div class="muted" style="font-size:11px;margin-top:3px">${ACCION[nv]}</div></td>
       <td style="min-width:300px"><textarea class="${falta?'falta':''}" placeholder="Obligatorio: por qué P y por qué I, con su fuente de datos" oninput="D.riesgos[${ix}].just=this.value" onchange="render()" style="min-height:60px">${esc(r.just)}</textarea></td>
@@ -742,7 +835,7 @@ function rMatriz(){
   document.getElementById('tab-matriz').innerHTML=`
     <div class="panel">
       <h2 class="titulo">Matriz de riesgos inherentes — R = P × I</h2>
-      <details class="guia"><summary>📏 Guía de cálculo (escala de referencia de P e I)</summary>
+      <details class="guia"><summary>Guía de cálculo (escala de referencia de P e I)</summary>
         <div class="scroll"><table><thead><tr><th>Nivel</th><th>Probabilidad (P)</th><th>Impacto (I)</th></tr></thead><tbody>
         ${[1,2,3,4,5].map(v=>`<tr><td><strong>${v}</strong></td><td>${esc(ESCALA_P[v])}</td><td>${esc(ESCALA_I[v])}</td></tr>`).join('')}
         </tbody></table></div>
@@ -780,10 +873,10 @@ function rTratamiento(){
       <td class="id"><strong>${k+1}. ${ridFull(r)}</strong><div><span class="badge ${clsNivel(nv)}">${nv} ${R}</span></div><div class="muted" style="font-size:11px">${ACCION[nv]}</div></td>
       <td style="width:110px"><select onchange="D.riesgos[${ix}].opcion=this.value;guardar()">
         ${["Mitigar","Transferir","Evitar","Aceptar"].map(o=>`<option ${r.opcion===o?'selected':''}>${o}</option>`).join('')}</select></td>
-      <td style="min-width:240px">${chipsControl(ix,r.control)||`<div class="${obliga?'mal':'muted'}" style="font-size:12px">${obliga?'Obligatorio: riesgo sobre el criterio':'Sin control'}</div>`}${selCatalogo(ix)}</td>
-      <td><textarea style="min-height:52px" oninput="D.riesgos[${ix}].accion=this.value" onchange="guardar()">${esc(r.accion)}</textarea></td>
-      <td style="width:58px">${selPI(ix,'pr',r.pr)}</td>
-      <td style="width:58px">${selPI(ix,'ir',r.ir)}</td>
+      <td style="min-width:260px">${chipsControl(ix,r.control)||`<div class="${obliga?'mal':'muted'}" style="font-size:12px">${obliga?'Obligatorio: riesgo sobre el criterio':'Sin control'}</div>`}${selCatalogo(ix)}</td>
+      <td style="min-width:220px"><textarea style="min-height:52px" oninput="D.riesgos[${ix}].accion=this.value" onchange="guardar()">${esc(r.accion)}</textarea></td>
+      <td style="width:76px">${selPI(ix,'pr',r.pr)}</td>
+      <td style="width:76px">${selPI(ix,'ir',r.ir)}</td>
       <td style="text-align:center"><span class="badge ${clsNivel(nvr)}">${nvr} ${Rr}</span></td>
     </tr>`;}).join('');
   document.getElementById('tab-tratamiento').innerHTML=`
@@ -791,7 +884,7 @@ function rTratamiento(){
       <h2 class="titulo">Plan de tratamiento y controles ISO/IEC 27001:2022</h2>
       <p class="muted">Riesgos en orden de prioridad. Para cada uno se define la opción de tratamiento y uno o más controles del catálogo del Anexo A (93 controles incluidos), con la probabilidad e impacto residuales esperados (P', I'). El residual se confirma en el módulo Verificación.</p>
       <div class="scroll"><table><thead><tr><th>Riesgo (inherente)</th><th>Opción</th><th>Controles (Anexo A)</th><th>Acción</th><th>P'</th><th>I'</th><th>Residual esperado</th></tr></thead><tbody>${filas}</tbody></table></div>
-      <details class="guia" style="margin-top:16px"><summary>📚 Catálogo Anexo A ISO/IEC 27001:2022 (${CATALOGO.length} controles)</summary>
+      <details class="guia" style="margin-top:16px"><summary>Catálogo Anexo A ISO/IEC 27001:2022 (${CATALOGO.length} controles)</summary>
         <div class="scroll"><table><thead><tr><th>Control</th><th>Nombre</th><th>Tema</th><th>Riesgos que lo usan</th></tr></thead><tbody>
         ${CATALOGO.map(c=>{const us=D.riesgos.filter(r=>codigosControl(r.control).includes(c.cod)).map(ridFull);return `<tr><td class="id">${c.cod}</td><td>${esc(c.nombre)}</td><td>${c.tema}</td><td>${us.join(', ')}</td></tr>`;}).join('')}
         </tbody></table></div></details>
