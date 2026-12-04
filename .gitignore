@@ -7,3 +7,7 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+# Dependencias y entornos locales
+node_modules/
+.env
+*.log
