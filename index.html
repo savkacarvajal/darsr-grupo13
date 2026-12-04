@@ -106,6 +106,9 @@ details.guia table{margin-top:10px}
 hr{border:0;border-top:1px solid var(--borde);margin:16px 0}
 .caps{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .caps img{max-width:220px;max-height:140px;border:1px solid var(--borde);border-radius:4px}
+/* ===== Aviso de versión ===== */
+.aviso-version{margin:0 0 16px;padding:12px 16px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-radius:10px;background:rgba(194,65,12,.10);box-shadow:inset 0 0 0 1px rgba(194,65,12,.3);font-size:13px}
+.aviso-version strong{display:block;margin-bottom:2px}
 /* ===== Resumen ===== */
 .hero{display:grid;grid-template-columns:1.35fr 1fr;gap:28px;align-items:center;margin:18px 0 8px;padding:20px 0;border-top:1px solid var(--borde);border-bottom:1px solid var(--borde)}
 .hero-main{display:flex;gap:18px;align-items:center}
@@ -190,6 +193,9 @@ h3.sub3{font-size:13px;font-weight:700;color:var(--suave);text-transform:upperca
    ========================================================================= */
 
 const LS_KEY = 'darsr_proyecto_g13';
+/* Versión del caso precargado: cambiarla cuando se actualicen los datos por defecto */
+const CASO_VERSION = '2026-12-03';
+let datosViejos = false;
 
 /* ---- Escala de referencia (Guía Didáctica) ---- */
 const ESCALA_P = ["",
@@ -310,6 +316,7 @@ const AMENAZA_POR_RIESGO={1:["AA-01","AA-02"],2:["AA-01","AA-02","AA-06"],3:["AA
   6:["AA-02","AA-01"],7:["AA-05"],8:["AA-01","AA-02"],9:["AA-02","AA-03","AA-01"],10:["AA-03","AA-01","AA-04"],11:["AA-01","AA-04"],
   12:["AA-04"],13:["AA-03","AA-01"],14:["AA-01","AA-04"],15:["AA-06","AA-02"],16:["AA-05","AA-01"],17:["AA-06","AA-04"]};
 function datosPorDefecto(){ const d={
+  casoVersion:CASO_VERSION,
   grupo:"13",
   integrantes:"Savka Carvajal · Carlos Villarroel · Esteban Ardiles",
   fecha:"2026-11-29",
@@ -503,7 +510,7 @@ function datosPorDefecto(){ const d={
 /* ============================ ESTADO ============================ */
 function normalizar(d){
   const def=datosPorDefecto();
-  for(const k of Object.keys(def)) if(d[k]===undefined) d[k]=def[k];
+  for(const k of Object.keys(def)) if(d[k]===undefined && k!=='casoVersion') d[k]=def[k];
   for(const k of ['zonas','equipos','tienda','bd']) if(!d.especificaciones[k]) d.especificaciones[k]=def.especificaciones[k];
   d.riesgos.forEach(r=>{ if(r.just===undefined) r.just=""; if(r.nuevo===undefined) r.nuevo="";
     if(!Array.isArray(r.actores)) r.actores=(AMENAZA_POR_RIESGO[r.n]||[]).slice(); });
@@ -517,9 +524,16 @@ function normalizar(d){
   return d;
 }
 let D = cargar();
-function cargar(){ try{ const s=localStorage.getItem(LS_KEY); if(s) return normalizar(JSON.parse(s));}catch(e){} return datosPorDefecto(); }
+function cargar(){ try{ const s=localStorage.getItem(LS_KEY); if(s){ const d=JSON.parse(s); datosViejos=d.casoVersion!==CASO_VERSION; return normalizar(d); } }catch(e){} return datosPorDefecto(); }
+/* Aviso cuando el navegador guarda datos de una versión anterior del caso */
+function mostrarAvisoVersion(){ const el=document.getElementById('aviso-version'); el.hidden=!datosViejos;
+  if(datosViejos) el.innerHTML=`<div class="aviso-version"><div><strong>Este navegador tiene datos guardados de una versión anterior del caso.</strong>
+    <span class="muted">Puede que falten resultados de la migración y de las pruebas. La versión actual es del ${CASO_VERSION}.</span></div>
+    <div class="flex"><button onclick="actualizarCaso()">Actualizar al caso actual</button><button class="sec" onclick="mantenerDatos()">Mantener mis datos</button></div></div>`; }
+function actualizarCaso(){ if(confirm('Se reemplazarán los datos guardados en este navegador por el caso actual. Si hiciste cambios propios, exporta el JSON antes. ¿Continuar?')){ D=datosPorDefecto(); datosViejos=false; guardar(); render(); toast('Caso actualizado'); } }
+function mantenerDatos(){ D.casoVersion=CASO_VERSION; datosViejos=false; guardar(); render(); }
 function guardar(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(D)); }catch(e){} }
-function cargarCaso(){ if(confirm('Esto reemplazará los datos actuales con el caso TecnoNorte precargado. ¿Continuar?')){ D=datosPorDefecto(); guardar(); render(); toast('Caso TecnoNorte cargado'); } }
+function cargarCaso(){ if(confirm('Esto reemplazará los datos actuales con el caso TecnoNorte precargado. ¿Continuar?')){ D=datosPorDefecto(); datosViejos=false; guardar(); render(); toast('Caso TecnoNorte cargado'); } }
 
 /* ============================ CÁLCULOS ============================ */
 function nivel(r){ if(r<=5)return"Bajo"; if(r<=9)return"Medio"; if(r<=16)return"Alto"; return"Crítico"; }
@@ -574,7 +588,7 @@ function initTabs(){
   const nav=document.getElementById('tabs');
   nav.setAttribute('role','tablist'); nav.setAttribute('aria-label','Módulos del sistema');
   nav.innerHTML=TABS.map(([k,l],i)=>`<button role="tab" id="tb-${k}" aria-controls="tab-${k}" data-k="${k}" onclick="irA('${k}')"><span class="tn" aria-hidden="true">${i+1}</span>${l}</button>`).join('');
-  document.getElementById('main').innerHTML=TABS.map(([k])=>`<section id="tab-${k}" class="tab-sec" role="tabpanel" aria-labelledby="tb-${k}" hidden></section>`).join('');
+  document.getElementById('main').innerHTML='<div id="aviso-version" class="no-print" hidden></div>'+TABS.map(([k])=>`<section id="tab-${k}" class="tab-sec" role="tabpanel" aria-labelledby="tb-${k}" hidden></section>`).join('');
   /* Flechas, Inicio y Fin para moverse entre pestañas (patrón WAI-ARIA) */
   nav.addEventListener('keydown',e=>{ const i=TABS.findIndex(t=>t[0]===actual); let j=null;
     if(e.key==='ArrowRight')j=(i+1)%TABS.length; else if(e.key==='ArrowLeft')j=(i-1+TABS.length)%TABS.length;
@@ -584,12 +598,12 @@ function initTabs(){
 function irA(k,foco){ actual=k; TABS.forEach(([t])=>{document.getElementById('tab-'+t).hidden=(t!==k);});
   document.querySelectorAll('#tabs button').forEach(b=>{ const on=b.dataset.k===k;
     b.classList.toggle('active',on); b.setAttribute('aria-selected',on); b.tabIndex=on?0:-1;
-    if(on){ b.scrollIntoView({block:'nearest',inline:'nearest'}); if(foco) b.focus(); } });
+    if(on){ const n=b.parentElement; if(b.offsetLeft<n.scrollLeft||b.offsetLeft+b.offsetWidth>n.scrollLeft+n.clientWidth) n.scrollLeft=b.offsetLeft-14; if(foco) b.focus({preventScroll:true}); } });
   render(); window.scrollTo(0,0);
 }
 
 /* ============================ RENDER ============================ */
-function render(){ guardar();
+function render(){ guardar(); mostrarAvisoVersion();
   ({resumen:rResumen,alcance:rAlcance,especificaciones:rEspecificaciones,inventario:rInventario,identificacion:rIdentificacion,
     matriz:rMatriz,tratamiento:rTratamiento,migracion:rMigracion,verificacion:rVerificacion,
     politica:rPolitica,documento:rDocumento}[actual])();
@@ -1101,7 +1115,7 @@ function exportJSON(){
 }
 function importJSON(ev){
   const f=ev.target.files[0]; if(!f)return;
-  const rd=new FileReader(); rd.onload=()=>{ try{ const d=JSON.parse(rd.result); if(!d||!Array.isArray(d.riesgos)||!d.migracion) throw 0; D=normalizar(d); guardar(); render(); toast('Datos importados'); }catch(e){ toast('Archivo JSON inválido'); } };
+  const rd=new FileReader(); rd.onload=()=>{ try{ const d=JSON.parse(rd.result); if(!d||!Array.isArray(d.riesgos)||!d.migracion) throw 0; datosViejos=d.casoVersion!==CASO_VERSION; D=normalizar(d); guardar(); render(); toast('Datos importados'); }catch(e){ toast('Archivo JSON inválido'); } };
   rd.readAsText(f); ev.target.value='';
 }
 
@@ -1111,6 +1125,7 @@ function toggleTema(){ const r=document.documentElement; const n=r.getAttribute(
 (function initTema(){ try{ const t=localStorage.getItem('darsr_tema'); if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){} })();
 
 /* ============================ INICIO ============================ */
+if('scrollRestoration' in history) history.scrollRestoration='manual';
 initTabs(); irA('resumen');
 </script>
 </body>
