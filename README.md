@@ -254,6 +254,7 @@ darsr-grupo13/
 ├── infra/aws/                  # CloudFormation y scripts de despliegue y verificación
 ├── informe-y-defensa/          # PDF generado por el sistema, guion de la defensa y checklist
 ├── tienda/                     # Tienda TecnoNorte corregida (web/ y bd/)
+├── .gitignore                  # Excluye salidas locales de AWS y archivos de editor
 └── README.md
 ```
 
