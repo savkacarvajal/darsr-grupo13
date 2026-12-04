@@ -9,5 +9,4 @@ Thumbs.db
 *.swp
 # Dependencias y entornos locales
 node_modules/
-.env
 *.log
