@@ -15,10 +15,10 @@ csrf() { grep -o 'name="csrf" value="[a-f0-9]*"' | head -1 | sed 's/.*value="//;
 log "Verificación tienda TecnoNorte G13 — $(date '+%F %T') — $U"
 
 prueba "V01 Operatividad extremo a extremo (catálogo → carrito → pedido en BD)"
-html=$(curl -sk -c "$J" -b "$J" "$U/"); n=$(grep -c 'class="card"' <<<"$html"); log "Productos en el catálogo: $n"
+html=$(curl -sk -c "$J" -b "$J" "$U/"); n=$(grep -cE 'class="(card|prod)"' <<<"$html"); log "Productos en el catálogo: $n"
 t=$(csrf <<<"$html")
 curl -sk -c "$J" -b "$J" -o /dev/null -d "csrf=$t&agregar=1" "$U/carrito.php"
-log "Carrito: $(curl -sk -c "$J" -b "$J" "$U/carrito.php" | grep -o 'Carrito ([0-9]*)' | head -1)"
+log "Carrito: $(curl -sk -c "$J" -b "$J" "$U/carrito.php" | grep -oE 'Carrito \([0-9]*\)|class="cuenta[^"]*">[0-9]+' | head -1 | sed -E 's/.*>/Carrito (/; s/([0-9]+)$/\1)/')"
 t=$(curl -sk -c "$J" -b "$J" "$U/checkout.php" | csrf)
 r=$(curl -sk -c "$J" -b "$J" --data-urlencode "csrf=$t" --data-urlencode "nombre=Cliente Prueba G13" \
    --data-urlencode "rut=12.345.678-5" --data-urlencode "email=prueba@tecnonorte.cl" --data-urlencode "telefono=+56912345678" \
@@ -37,7 +37,7 @@ log "Reglas de entrada SG BD:"; aws ec2 describe-security-groups --region "$REGI
 log "3306 en la IP pública web: $(timeout 5 bash -c "</dev/tcp/$IP/3306" 2>/dev/null && echo ABIERTO || echo cerrado)"
 
 prueba "V04 Inyección SQL en el buscador"
-a=$(curl -sk "$U/?q=%27%20OR%20%271%27%3D%271" | grep -c 'class="card"')
+a=$(curl -sk "$U/?q=%27%20OR%20%271%27%3D%271" | grep -cE 'class="(card|prod)"')
 b=$(curl -sk "$U/?q=%27" | grep -ciE 'sql|mysql|syntax|error de conexion')
 log "q=' OR '1'='1 → productos devueltos: $a (esperado 0: se busca como texto literal)"
 log "q=' → mensajes de error SQL en la respuesta: $b (esperado 0)"
@@ -83,7 +83,7 @@ log "Agregar al carrito sin token → HTTP $(curl -sk -o /dev/null -w '%{http_co
 prueba "V15 Validación de entrada"
 t=$(curl -sk -c "$J" -b "$J" "$U/" | csrf); curl -sk -c "$J" -b "$J" -o /dev/null -d "csrf=$t&agregar=2" "$U/carrito.php"
 t=$(curl -sk -c "$J" -b "$J" "$U/checkout.php" | csrf)
-r=$(curl -sk -c "$J" -b "$J" --data-urlencode "csrf=$t" -d "nombre=X&rut=11.111.111-2&email=no-es-correo&direccion=a" "$U/checkout.php" | grep -oE '(RUT|Correo|Nombre|Direccion) invalid[oa]' | tr '\n' ' ')
+r=$(curl -sk -c "$J" -b "$J" --data-urlencode "csrf=$t" -d "nombre=X&rut=11.111.111-2&email=no-es-correo&direccion=a" "$U/checkout.php" | grep -oE '(RUT|Correo|Nombre|Direcci[oó]n) inv[aá]lid[oa]' | sort -u | tr '\n' ' ')
 log "Datos inválidos rechazados: $r"
 rm -f "$J"
 log ""; log "Resultados guardados en infra/aws/$OUT"
