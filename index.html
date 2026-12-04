@@ -162,6 +162,8 @@ h3.sub3{font-size:13px;font-weight:700;color:var(--suave);text-transform:upperca
   th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;position:static}
   .badge,.heat td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .heats,.heat,tr,img{page-break-inside:avoid}
+  .capfig{break-inside:avoid;page-break-inside:avoid}
+  .capt{break-after:avoid;page-break-after:avoid;margin:14px 0 6px}
   h2,h3{page-break-after:avoid}
 }
 </style>
@@ -1080,13 +1082,13 @@ function documentoHTML(){
   <table><thead><tr><th>Etapa</th><th>Descripción</th><th>Estado</th><th>Evidencia</th></tr></thead><tbody>
   ${etapas.map(e=>`<tr><td>${esc(e.etapa)}</td><td>${esc(e.desc)}</td><td>${esc(e.estado)}</td><td>${esc(e.evidencia)}</td></tr>`).join('')}
   </tbody></table>
-  ${etapas.filter(e=>String(e.capturas||'').trim()).map(e=>`<p><strong>Capturas — ${esc(e.etapa)}</strong></p>${capturasHTML(e.capturas)}`).join('')}
+  ${etapas.filter(e=>String(e.capturas||'').trim()).map(e=>`<div class="capfig"><p class="capt"><strong>Capturas — ${esc(e.etapa)}</strong></p>${capturasHTML(e.capturas)}</div>`).join('')}
 
   <h2>8. Verificación: resultados de pruebas y riesgo residual</h2>
   <table><thead><tr><th>Prueba</th><th>Método</th><th>Esperado</th><th>Resultado obtenido</th><th>Estado</th><th>Riesgos</th></tr></thead><tbody>
   ${D.verificacion.map(v=>`<tr><td>${esc(v.prueba)}</td><td>${esc(v.metodo)}</td><td>${esc(v.esperado)}</td><td>${esc(v.resultado)||'<em>Pendiente de ejecutar</em>'}</td><td>${esc(v.estado)}</td><td>${esc(v.riesgo)}</td></tr>`).join('')}
   </tbody></table>
-  ${D.verificacion.filter(v=>String(v.capturas||'').trim()).map(v=>`<p><strong>Capturas — ${esc(v.prueba)}</strong></p>${capturasHTML(v.capturas)}`).join('')}
+  ${D.verificacion.filter(v=>String(v.capturas||'').trim()).map(v=>`<div class="capfig"><p class="capt"><strong>Capturas — ${esc(v.prueba)}</strong></p>${capturasHTML(v.capturas)}</div>`).join('')}
   <h3>Riesgo residual comparado con el inherente</h3>
   <table><thead><tr><th class="id">ID</th><th>Inherente</th><th>Residual</th><th>Verificación</th><th>vs. criterio (≤ 9)</th><th>Nuevo tratamiento</th></tr></thead><tbody>
   ${pri.map(r=>{const R=Rinh(r),Rr=Rres(r),ev=estadoVerif(r);return `<tr><td class="id">${ridFull(r)}</td><td><span class="badge ${clsNivel(nivel(R))}">${nivel(R)} ${R}</span></td><td><span class="badge ${clsNivel(nivel(Rr))}">${nivel(Rr)} ${Rr}</span></td><td>${ev.txt}</td><td>${sobreCriterio(Rr)?'Sobre criterio':'Aceptable'}</td><td>${requiereNuevo(r)?(esc(r.nuevo)||'<em>Falta definir</em>'):'—'}</td></tr>`;}).join('')}
