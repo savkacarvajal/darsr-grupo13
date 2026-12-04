@@ -264,4 +264,6 @@ darsr-grupo13/
 
 <sub>Grupo 13 · Diseño de Arquitectura de Redes Seguras · INACAP La Serena · 2026</sub>
 
+<sub>Para el despliegue y la verificación, ver los scripts en [`infra/aws/`](infra/aws/).</sub>
+
 </div>
