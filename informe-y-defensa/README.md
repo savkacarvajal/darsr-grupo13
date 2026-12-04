@@ -10,3 +10,5 @@ Según la pauta, el informe es el documento técnico que genera el propio sistem
 | [checklist-pauta.md](checklist-pauta.md) | Revisión punto por punto contra la pauta |
 
 Para regenerar el PDF: abrir el sistema → **Cargar caso** → pestaña **Documento** → **Generar / descargar PDF**.
+
+Los PDF están versionados en el repo: si cambian los datos del caso, hay que volver a generarlos y subirlos.
